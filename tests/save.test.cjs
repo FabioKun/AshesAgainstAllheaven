@@ -120,7 +120,6 @@ test('Current game matches P0 across stable IDs, screens, formulas and gameplay 
   }).replace(/<img class="currency-icon" src="assets\/currencies\/(jade|flames|seals|crystals)\.webp" alt="" draggable="false">/g,'').replace(/<img class="pet-icon(?: pet-icon--detail)?" src="assets\/pets\/(?:parrot|mastiff|crane|fox|dragon|tortoise|hatch)\.webp" alt="" draggable="false">/g,'');
   function same(a,b,step){const next=observe(b),prev=observe(a);next.modal=normalizeArt(next.modal);next.main=normalizeArt(next.main);
     // Compare exact narrative, choices, rewards and state after removing only approved artwork.
-    next.main=next.main.replace(/<div class="story-previews(?: story-previews--routes)?">(?:<img class="story-cinema story-cinema--preview"[^>]+>)+<\/div>/g,'');
     if(next.modal.includes('class="story-cinema story-cinema--scene"')){
       next.modal=next.modal.replace(/<img class="story-cinema story-cinema--scene"[^>]+>/g,'');
       prev.modal=prev.modal.replace(/(<h2>Chapter [1-4]:[^<]*<\/h2>)<div style="position:relative;margin:0 0 8px">[\s\S]*?(?=<p>)/,'$1');
@@ -258,9 +257,9 @@ test('pet artwork uses existing IDs and does not change saves, discovery or acti
 
 test('cinematic chapter art uses actual route nodes, preserves story text and state',()=>{
  const s=fixture();s.done=4;const g=game(storage({[KEY]:JSON.stringify(s)}));
- const ids=Object.keys(require('./story-art-integrity.json'));
  const before=g.state(),view=g.run('V.story()');
- for(const id of ids)assert.ok(view.includes('assets/story/'+id+'.webp'),id);
+ assert.doesNotMatch(view,/assets\/story\/|story-cinema|story-previews/);
+ assert.match(view,/Chapter 1: Breakfast/);assert.match(view,/Chapter 4: Marsh or Forest/);
  assert.deepEqual(g.state(),before);
  for(const [command,id] of [['intro()','ch01_breakfast'],['play(2)','ch02_chase'],['play(3)','ch03_fall']]){
    g.run(command);assert.ok(g.el('modal').innerHTML.includes('assets/story/'+id+'.webp'),id);
