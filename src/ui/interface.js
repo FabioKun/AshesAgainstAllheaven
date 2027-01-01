@@ -67,7 +67,7 @@ const idle=()=>S.ch&&!busy&&$('modal').style.display!='flex'&&$('trib').style.di
 const on=o=>Object.keys(o||{}).filter(k=>o[k]);
 
 const NEWS={
-cult:()=>['ch'+ready_ch(),'bl'+S.bl],
+cult:()=>['bl'+S.bl],
 act:()=>[...Object.keys(ACT).filter(k=>cleared()>=LOCK[k]),...(cleared()>=3?['isle']:[])],
 npc:()=>[...on(Object.fromEntries(Object.keys(NPC).map(k=>[k,S.aff[k]!==undefined]))),...Object.entries(S.req||{}).map(([k,q])=>k+q.until),...(S.sect!=null?['sect'+S.sect]:S.r>=13?['sects']:[])],
 pet:()=>[...on(S.gf),...Object.keys(S.pets),...(S.r>=19?['trial']:[])],

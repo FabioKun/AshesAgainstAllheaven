@@ -27,13 +27,13 @@ function game(store=storage(),source=main,old=false) {
   const doc={getElementById:el,createElement:()=>el('dock'),head:el('head'),body:el('body'),
     addEventListener:(k,fn)=>listeners[k]=fn,querySelectorAll:()=>[]};
   const FakeDate=class extends Date {static now(){return now}};
-  const math=Object.create(Math);let seed=1234567;math.random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
+  const math=Object.create(Math);let seed=1234567,fixedRandom;math.random=()=>fixedRandom??((seed=(seed*1664525+1013904223)>>>0)/4294967296);
   const c=vm.createContext({document:doc,localStorage:store,Date:FakeDate,Math:math,
     setInterval:()=>1,clearInterval(){},setTimeout:()=>1,requestAnimationFrame:()=>1,
     addEventListener:(k,fn)=>listeners[k]=fn,atob,btoa,performance:{now:()=>0}});
   if(!old)vm.runInContext(codec,c);
   for(const script of Array.isArray(source)?source:[source])vm.runInContext(script,c);
-  return {run:code=>vm.runInContext(code,c),el,store,state:()=>JSON.parse(vm.runInContext('JSON.stringify(S)',c))};
+  return {run:code=>vm.runInContext(code,c),el,store,setRandom:v=>fixedRandom=v,dispatch:(event,arg)=>listeners[event](arg),hidden:()=>{doc.visibilityState='hidden';listeners.visibilitychange()},state:()=>JSON.parse(vm.runInContext('JSON.stringify(S)',c))};
 }
 const fixture=()=>{const g=game();const s=g.state();return {...s,ch:{name:'Legacy Ember',g:'Female',o:2,root:1,body:0,el:0,look:{p:1,c:1,t:2,e:0,a:0}},intro:1,done:7,r:13,bl:2,j:4000,q:100,
   pills:{qi:3},claimed:{found:1},pets:{fox:{l:2,e:0}},on:['fox'],work:{hunt:'me'},gear:[{id:'fixture-1',i:0,r:0,lv:2,subs:[['atk',0.02]]}],eq:{0:'fixture-1'},tech:['buffet'],futureFlag:{keep:true},isle:{historical:true},t:now,
@@ -104,7 +104,7 @@ test('baseline parity for legacy state: formulas and gathering', {skip:!process.
 });
 
 const p0Main=process.env.P0_MAIN&&fs.readFileSync(process.env.P0_MAIN,'utf8');
-test('Current game matches P0 across stable IDs, screens, formulas and gameplay actions (except approved bag artwork)',{skip:!p0Main},()=>{
+test('Current game matches P0 across stable IDs, screens, formulas and gameplay actions (except approved art and chapter notification changes)',{skip:!p0Main},()=>{
   const base=fixture();
   const normalized=SaveStore.normalize(base,game().run('fresh()'),game().run('saveCatalog()'));
   const pair=(state=normalized)=>[
@@ -118,7 +118,13 @@ test('Current game matches P0 across stable IDs, screens, formulas and gameplay 
   const normalizeArt=html=>html.replace(/<img class="item-icon(?: item-icon--detail)?" src="assets\/items\/(\w+)\.webp" alt="" draggable="false">/g,(tag,id)=>{
     assert.ok(Object.hasOwn(baselineIcons,id),id);return baselineIcons[id];
   }).replace(/<img class="currency-icon" src="assets\/currencies\/(jade|flames|seals|crystals)\.webp" alt="" draggable="false">/g,'');
-  function same(a,b,step){const next=observe(b);next.modal=normalizeArt(next.modal);next.main=normalizeArt(next.main);assert.deepEqual(next,observe(a),step)}
+  function same(a,b,step){const next=observe(b),prev=observe(a);next.modal=normalizeArt(next.modal);next.main=normalizeArt(next.main);
+    // Only the approved chapter reminder and its Cultivate notification history may differ.
+    prev.main=prev.main.replace(/<div class="card"><h3>📖 A chapter is waiting<\/h3><small>[^<]*<\/small><button data-a="play:\d+" >Watch now<\/button><\/div>/g,'');
+    const strip=s=>{if(s?.viewed?.cult)s.viewed.cult=s.viewed.cult.filter(k=>!/^ch\d+$/.test(k));return s};
+    strip(prev.state);strip(next.state);if(prev.primary&&next.primary){prev.primary=JSON.stringify(strip(JSON.parse(prev.primary)));next.primary=JSON.stringify(strip(JSON.parse(next.primary)))}
+    prev.fan=prev.fan.replace(/<p>Something has changed in your story\.<\/p><button id="fgo"[^>]*>[^<]*<\/button><br>/g,'').replace('<button id="fx">Later</button>','<button id="fx">Continue</button>');
+    assert.deepEqual(next,prev,step)}
   function doBoth(a,b,step){a.run(step);b.run(step);same(a,b,step)}
   for(const realm of [0,6,13,22,32]){
     const [a,b]=pair({...normalized,r:realm,bl:Math.min(4,Math.floor(realm/6)),done:10,age:40,sect:2,contrib:401,
@@ -173,4 +179,32 @@ test('currency images and all hunt sprites preserve display labels, catalog IDs 
   assert.match(g.el('main').innerHTML,/assets\/currencies\/crystals\.webp/);assert.match(g.el('main').innerHTML,/assets\/currencies\/seals\.webp/);
   assert.equal(g.state().j,before.j);assert.equal(g.state().f,before.f);assert.equal(g.state().seals,before.seals);assert.equal(g.state().crystals,before.crystals);
   assert.equal(g.run('save()'),true);const again=game(g.store);assert.equal(again.state().ch.name,'Art test');
+});
+
+test('normal-mode actions save synchronously, visibility flushes and pagehide avoids duplicate idle timestamps',()=>{
+  const g=game();const click=a=>g.dispatch('click',{target:{closest:()=>({dataset:{a},getBoundingClientRect:()=>({left:0,top:0}),append(){}})},clientX:0,clientY:0});
+  g.el('cn').value='Normal Ember';g.el('co').value='0';g.el('cg').value='0';click('m:0');click('m:0');
+  assert.equal(JSON.parse(g.store.getItem(KEY)).ch.name,'Normal Ember');click('m:4');assert.equal(JSON.parse(g.store.getItem(KEY)).intro,1);
+  g.run('S.q=cost()');click('brk');assert.equal(JSON.parse(g.store.getItem(KEY)).r,1);
+  g.run('S.j=1234');g.hidden();assert.equal(JSON.parse(g.store.getItem(KEY)).j,1234);const raw=g.store.getItem(KEY);g.dispatch('pagehide');assert.equal(g.store.getItem(KEY),raw);assert.equal(g.store.getItem(KEY+'-bak'),raw);
+  const reloaded=game(g.store);assert.equal(reloaded.state().ch.name,'Normal Ember');assert.equal(reloaded.state().r,1);assert.equal(reloaded.state().j,1234);assert.equal(!!reloaded.state().admin,false);assert.match(g.el('last-saved').textContent,/Saved 0s ago/);
+});
+test('validated shadow recovers missing or corrupt primary, preserving corrupt raw; invalid shadows block writes',()=>{
+  const normal=JSON.stringify(fixture());for(const raw of [null,'{bad json']){const init={[KEY+'-bak']:normal};if(raw!==null)init[KEY]=raw;const store=storage(init),g=game(store);assert.equal(g.state().ch.name,'Legacy Ember');assert.equal(g.run('saveBlocked'),false);assert.equal(store.getItem(KEY),normal);if(raw!==null)assert.equal(store.getItem(KEY+'-before-recovery'),raw);assert.match(g.el('save-status').textContent,/Recovered/)}
+  const raw='broken',store=storage({[KEY]:raw,[KEY+'-bak']:'{}'}),g=game(store);assert.equal(g.run('saveBlocked'),true);assert.equal(g.run('save()'),false);assert.equal(store.getItem(KEY),raw);assert.equal(g.run('tab'),'lore');
+});
+test('shadow quota failure preserves successful primary checkpoint, warns and retries; valid primary wins',()=>{
+  const g=game();g.store.fail=KEY+'-bak';g.run('S.j=567');assert.equal(g.run('save()'),true);assert.equal(JSON.parse(g.store.getItem(KEY)).j,567);assert.match(g.el('save-status').textContent,/backup failed/);g.store.fail=null;assert.equal(g.run('flushSave()'),true);assert.equal(g.store.getItem(KEY+'-bak'),g.store.getItem(KEY));g.store.setItem(KEY+'-bak',JSON.stringify(fixture()));assert.equal(game(g.store).state().j,567);
+});
+test('recovery backup write failure cannot erase corrupt primary',()=>{const store=storage({[KEY]:'broken',[KEY+'-bak']:JSON.stringify(fixture())});store.fail=KEY+'-before-recovery';const g=game(store);assert.equal(g.run('saveBlocked'),true);assert.equal(store.getItem(KEY),'broken')});
+test('fractional combat health displays below one rather than zero, lethal hits settle exactly once',()=>{
+  const g=game();assert.equal(g.run('combatHp(.6)'),'&lt;1');assert.equal(g.run('combatHp(0)'),'0');assert.equal(g.run('combatHp(-.1)'),'0');
+  // At RNG .5, a talon strike deals exactly st().atk without critical damage.
+  g.setRandom(.5);g.run('S.ch={name:"Test",g:"Female",o:0,root:0,body:0,el:0};S.intro=1;S.r=0;S.tech=[]');
+  g.run('let victoryCount=0;fight("Test Foe",Math.log((st().atk+.6)/90)/Math.log(1.2),()=>{victoryCount++;modal("Victory", "Won")});acts[0][1]()');
+  assert.match(g.el('modal').innerHTML,/Foe &lt;1\//);assert.equal(g.run('victoryCount'),0);
+  g.run('const stale=acts[0][1];stale();stale()');assert.equal(g.run('victoryCount'),1);assert.equal(g.state().n.wins,1);assert.match(g.el('modal').innerHTML,/Victory/);
+});
+test('story readiness remains accessible only from Story, while Cultivate retains bloodline badge',()=>{
+ const s=fixture();s.r=1;s.done=1;s.intro=1;const g=game(storage({[KEY]:JSON.stringify(s)}));assert.equal(g.run('ready_ch()'),2);assert.doesNotMatch(g.run('viewCult()'),/A chapter is waiting|Watch now/);assert.match(g.run('viewStory()'),/Chapter 2/);assert.deepEqual(JSON.parse(g.run('JSON.stringify(NEWS.cult())')),['bl2']);assert.ok(JSON.parse(g.run('JSON.stringify(NEWS.story())')).includes('c2'));
 });

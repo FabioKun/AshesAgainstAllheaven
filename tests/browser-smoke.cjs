@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const http=require('node:http');
 const path=require('node:path');
+const os=require('node:os');
 const {pathToFileURL}=require('node:url');
 const root=path.resolve(__dirname,'..');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp'};
@@ -40,7 +41,7 @@ const assets=[...Object.keys(require('./baseline-integrity.json').assets),...ite
       await page.getByRole('button',{name:'Skip chapter',exact:true}).click();
       await page.waitForTimeout(300);
       assert.equal(await page.evaluate(()=>S.ch.name),'Browser Smoke');
-      await page.evaluate(()=>save());
+      assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(KEY)).ch.name),'Browser Smoke');
       // Verify all live hunt sprites decode and use canvas drawing instead of emoji.
       assert.equal(await page.evaluate(async()=>{loadHuntImages();await Promise.all(Object.values(huntImages).map(i=>i.decode()));let draws=0;const ctx={drawImage(){draws++},fillText(){throw Error('Missing hunt sprite')}};for(const s of [...GAME,...BIG.map(b=>[b[0],'fly',2.4,'hcore',76])])drawHuntBeast(ctx,{s,x:150,y:100});return draws}),10);
       assert.equal(await page.locator('#jade .currency-icon').count(),1);
@@ -100,5 +101,28 @@ const assets=[...Object.keys(require('./baseline-integrity.json').assets),...ite
       console.log('Browser smoke passed:',url.startsWith('file:')?'file URL':'hosted subpath');
       await ctx.close();
     }
+    // A real persistent profile, closed and reopened in a new Chromium process.
+    // No direct invocation of save(): only ordinary player input.
+    const profile=await fs.mkdtemp(path.join(os.tmpdir(),'ashes-normal-'));
+    const url=targets[1];const opts={headless:true,viewport:{width:390,height:844},isMobile:true,hasTouch:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})};
+    let persistent;
+    try{
+      persistent=await chromium.launchPersistentContext(profile,opts);
+      let page=persistent.pages()[0]||await persistent.newPage();await page.route('https://fonts.googleapis.com/**',r=>r.abort());await page.goto(url);
+      await page.locator('#cn').fill('Persistent Ember');await page.locator('#modal button').first().click();await page.locator('#modal button').first().click();await page.getByRole('button',{name:'Skip chapter',exact:true}).click();
+      assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(KEY)).intro),1);
+      await page.evaluate(()=>S.q=cost());await page.getByRole('button',{name:'Break through',exact:true}).click();
+      await page.locator('#fan').waitFor({state:'visible'});assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(KEY)).r),1);assert.equal(await page.locator('#fgo').count(),0);
+      await persistent.close();persistent=null;
+      persistent=await chromium.launchPersistentContext(profile,opts);
+      page=persistent.pages()[0]||await persistent.newPage();await page.route('https://fonts.googleapis.com/**',r=>r.abort());await page.goto(url);
+      assert.deepEqual(await page.evaluate(()=>({name:S.ch?.name,realm:S.r,intro:S.intro,admin:!!S.admin})),{name:'Persistent Ember',realm:1,intro:1,admin:false});
+      assert.match(await page.locator('#last-saved').innerText(),/Saved/);
+      assert.equal(await page.getByText('A chapter is waiting',{exact:false}).count(),0);
+      await page.locator('[data-a="tab:story"]').click();await page.getByText('Chapter 2: The Chase',{exact:false}).first().waitFor();
+      // Simulate missing primary with intact shadow in a disposable profile only.
+      await page.evaluate(()=>localStorage.removeItem(KEY));await page.reload();assert.equal(await page.evaluate(()=>S.ch?.name),'Persistent Ember');
+      console.log('Normal-mode persistent browser restart passed');
+    }finally{if(persistent)await persistent.close();await fs.rm(profile,{recursive:true,force:true})}
   }finally{if(browser)await browser.close();server.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

@@ -110,9 +110,9 @@ heaven?scene('Defy Allheaven',[['🌌','Every star goes out at once.'],['👁️
 function advance(){S.lastGain='';const q=rate(),p=st();baseBreakthrough();const got=[];
 for(const k in UNLOCK)if(S.r>=+k&&(k!=12||S.thirteen)&&!(S.got2||{})[k]){S.got2={...S.got2,[k]:1};UNLOCK[k][1]();got.push(UNLOCK[k][0])}
 if(S.r==12){S.thirteen=1;got.push('The impossible thirteenth level: +15% Qi, Attack and Defense, forever')}
-const n=ready_ch(),now=st(),f=$('fan');
-f.innerHTML=`<div class="ring"></div><div class="ring"></div><div class="ring"></div><svg viewBox="-90 -80 180 190" width="190" height="170">${bird(dl(),S.bl,S.r)}</svg><h1>BREAKTHROUGH</h1><h2>${NAMES[S.r]}</h2><p>Qi per second ${q<100?q.toFixed(1):fmt(q)} → <b>${rate()<100?rate().toFixed(1):fmt(rate())}</b><br>Vitality ${fmt(p.hp)} → <b>${fmt(now.hp)}</b><br>Attack ${fmt(p.atk)} → <b>${fmt(now.atk)}</b></p>${got.map(g=>`<p>✨ <b>Unlocked:</b> ${g}</p>`).join('')}${n?`<p>Something has changed in your story.</p><button id="fgo" style="font-size:20px;padding:14px">📖 Watch Chapter ${n}: ${BOOK[n-2].t}</button><br>`:''}<button id="fx">${n?'Later':'Continue'}</button>`;
-f.style.display='block';f.scrollTop=0;$('fx').onclick=()=>{f.style.display='none'};if(n)$('fgo').onclick=()=>{f.style.display='none';$('modal').style.display='none';play(n)};save();
+const now=st(),f=$('fan');
+f.innerHTML=`<div class="ring"></div><div class="ring"></div><div class="ring"></div><svg viewBox="-90 -80 180 190" width="190" height="170">${bird(dl(),S.bl,S.r)}</svg><h1>BREAKTHROUGH</h1><h2>${NAMES[S.r]}</h2><p>Qi per second ${q<100?q.toFixed(1):fmt(q)} → <b>${rate()<100?rate().toFixed(1):fmt(rate())}</b><br>Vitality ${fmt(p.hp)} → <b>${fmt(now.hp)}</b><br>Attack ${fmt(p.atk)} → <b>${fmt(now.atk)}</b></p>${got.map(g=>`<p>✨ <b>Unlocked:</b> ${g}</p>`).join('')}<button id="fx">Continue</button>`;
+f.style.display='block';f.scrollTop=0;$('fx').onclick=()=>{f.style.display='none'};save();
 if(S.lastGain&&$('fan').style.display=='block')$('fx').insertAdjacentHTML('beforebegin',`<p>Latest reward: ${S.lastGain}</p>`);
 draw()}
 

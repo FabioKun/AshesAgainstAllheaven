@@ -88,24 +88,35 @@ const SaveStore = (() => {
     if (raw!==null) storage.setItem(backupKey,raw);
     return raw;
   }
-  function load(storage,key,defaults,catalog) {
+  // The primary remains authoritative; the shadow mirrors a completed checkpoint.
+  // Read/validation failure is distinct from a migration/backup write failure.
+  function load(storage,key,defaults,catalog,validate=()=>{}) {
     const raw=storage.getItem(key);
-    if (raw===null) return {state:defaults,existed:false,migrated:false};
-    const input=JSON.parse(raw),state=normalize(input,defaults,catalog);
-    const migrated=JSON.stringify(input)!==JSON.stringify(state);
-    // Never allow an autosave to erase the pre-migration version if backup fails.
-    if (migrated && storage.getItem(key+'-pre-migration')!==raw)
-      storage.setItem(key+'-pre-migration',raw);
+    const read=source=>{const input=JSON.parse(source),state=normalize(input,defaults,catalog);validate(state);return {input,state}};
+    let decoded;
+    if(raw!==null){try{decoded=read(raw)}catch(e){/* try validated shadow below */}}
+    if(!decoded){
+      const shadow=storage.getItem(key+'-bak');
+      if(shadow===null){if(raw===null)return {state:defaults,existed:false,migrated:false};throw Error('Invalid primary save');}
+      decoded=read(shadow);
+      // Do not discard corrupt primary bytes or silently replace a failed migration.
+      if(raw!==null)storage.setItem(key+'-before-recovery',raw);
+      storage.setItem(key,shadow);
+      return {state:decoded.state,existed:true,migrated:false,recovered:true};
+    }
+    const {input,state}=decoded,migrated=JSON.stringify(input)!==JSON.stringify(state);
+    if(migrated && storage.getItem(key+'-pre-migration')!==raw)storage.setItem(key+'-pre-migration',raw);
     return {state,existed:true,migrated};
   }
   function write(storage,key,state,now=Date.now()) {
-    storage.setItem(key,JSON.stringify({...state,t:now}));
+    const raw=JSON.stringify({...state,t:now});
+    storage.setItem(key,raw);
     state.t=now;
+    try{storage.setItem(key+'-bak',raw);return true}catch(e){return false}
   }
   function replace(storage,key,state,suffix,now=Date.now()) {
     backup(storage,key,key+suffix);
-    write(storage,key,state,now);
-    return state;
+    return write(storage,key,state,now);
   }
   return {normalize,parse,encode,decode,backup,load,write,replace};
 })();

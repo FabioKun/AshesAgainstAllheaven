@@ -4,7 +4,7 @@ function tick(){const now=Date.now(),dt=(now-last)/1000;last=now;if(dt>30){if(of
 if(!S.ch)return;S.age+=dt/60;
 S.q=Math.max(S.q,Math.min(cost(),S.q+rate()*dt));let done=false;
 for(const a in S.work){if(cleared()<LOCK[a]){delete S.work[a];continue}S.prog[a]=(S.prog[a]||0)+dt/dur(a);while(S.prog[a]>=1){S.prog[a]--;cycle(a);done=true}}
-hud();n++;if((done||n%10==0)&&(tab=='act'||tab=='cult'||tab=='npc'||tab=='fate'))render();if(n%25==0)save()}
+hud();n++;if((done||n%10==0)&&(tab=='act'||tab=='cult'||tab=='npc'||tab=='fate'))render();if(done||n%25==0)flushSave();if(n%5==0)saveClock()}
 
 const em=$('emb'),ex=em.getContext('2d'),P=Array.from({length:30},()=>({x:R(),y:R(),s:1+R()*2}));
 
@@ -15,7 +15,7 @@ em.height=200;
 (function fire(){ex.clearRect(0,0,400,200);P.forEach((p,i)=>{p.y-=p.s/600;if(p.y<0){p.y=1;p.x=R()}ex.fillStyle=i%2?'#e8a532cc':'#c73a25cc';ex.beginPath();ex.arc(p.x*400+Math.sin(p.y*12+i)*8,p.y*200,p.s,0,7);ex.fill()});requestAnimationFrame(fire)})();
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const r=b.getBoundingClientRect(),i=document.createElement('i');i.className='ink';i.style.left=e.clientX-r.left+'px';i.style.top=e.clientY-r.top+'px';b.append(i);
-const[a,arg]=b.dataset.a.split(':');A[a](arg);if(a!='exp')setTimeout(()=>{render();save()},a=='m'||a=='tab'?0:120)});
+const[a,arg]=b.dataset.a.split(':');A[a](arg);if(a!='exp'){flushSave();setTimeout(()=>{render();flushSave()},a=='m'||a=='tab'?0:120)}});
 
 const dock=document.createElement('div');
 
@@ -40,15 +40,19 @@ installPhoenixArt();
 let last=Date.now(),n=0;
 
 loadSave();
+if(saveBlocked)tab='lore';
 
-if(offline())save();
+if(!saveBlocked&&offline())save();
 
 draw();
 
 render();
 
-if(!S.ch)create();else if(!S.intro)intro(0);
+if(!saveBlocked){if(!S.ch)create();else if(!S.intro)intro(0);}
 
 setInterval(tick,200);
 
-addEventListener('pagehide',save);
+// Android can freeze a hidden tab without delivering pagehide. Persist synchronously.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave();else saveClock()});
+addEventListener('pagehide',flushSave);
+document.addEventListener('freeze',flushSave);

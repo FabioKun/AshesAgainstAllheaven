@@ -47,7 +47,7 @@ const viewBoard=()=>{if(S.sect==null)return V.npc();posts();return`<h2>Mission b
 
 const sectView=()=>{requests();let h=msg?card('News',msg):'';if(S.sect==null)h+='<h2>Sects</h2>'+SECT.map((s,i)=>{const no=S.demon&&s[1]=='righteous';return card(`${'★'.repeat(REQ[i][0])} ${s[0]}`,`<small>${s[1]}. ${Object.entries(s[2]).map(([k,v])=>(v>0?'+':'')+Math.round(v*100)+'% '+k).join(', ')}. Requires: ${REQ[i][1]}</small>${btn('join:'+i,no?'Refuses demons':'Join',no||!REQ[i][2]())}`)}).join('');else h+=`<h2>${SECT[S.sect][0]}</h2><small>${RANK[rank()]}, ${S.contrib} contribution</small>${btn('tab:board','Walk to the mission board')}${btn('defect','Defect')}`+who('s'+S.sect+'0')+who('s'+S.sect+'1');return h+'<h2>Acquaintances</h2>'+(['gu','wang','fat','xu'].filter(i=>S.aff[i]!==undefined).map(who).join('')||'<small>Nobody yet. Paths cross while you cultivate.</small>')};
 
-const viewCult=()=>{const n=ready_ch();return(n?card('📖 A chapter is waiting',`<small>Chapter ${n}: ${BOOK[n-2].t}</small>${btn('play:'+n,'Watch now')}`):'')+baseCultivationView().replace(goal(),'')};
+const viewCult=()=>baseCultivationView().replace(goal(),'');
 
 const viewStory=()=>(S.thirteen?card('Secret Chapter: The Thirteenth Breath',btn('breath','Watch')):'')+mainStoryView();
 

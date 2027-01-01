@@ -9,15 +9,17 @@ function actionWipe(){modal('Erase everything?','This cannot be undone.',[['Eras
 
 function saveNotice(text){const e=$('save-status');e.textContent=text;e.hidden=!text}
 
-function save(){if(saveBlocked)return false;try{SaveStore.normalize(S,fresh(),saveCatalog());SaveStore.write(localStorage,KEY,S);saveNotice('');return true}catch(e){saveNotice('Save failed. Export your progress from Nirvana before closing.');return false}}
-
-function replaceSave(next,suffix){checkSaveState(next);SaveStore.replace(localStorage,KEY,next,suffix);S=next;saveBlocked=false;saveNotice('')}
+function saveClock(){const e=$('last-saved');e.textContent=lastSavedAt===null?'Not saved yet':'Saved '+Math.max(0,Math.floor((Date.now()-lastSavedAt)/1000))+'s ago'}
+function rememberSaved(shadow){lastSavedAt=S.t;lastSavedSnapshot=JSON.stringify(S);shadowHealthy=shadow;saveClock();saveNotice([saveRecoveryNote,shadow?'':'Saved, but recovery backup failed. Export your progress.'].filter(Boolean).join(' '))}
+function save(){if(saveBlocked)return false;try{const next=SaveStore.normalize(S,fresh(),saveCatalog());checkSaveState(next);const shadow=SaveStore.write(localStorage,KEY,S);rememberSaved(shadow);return true}catch(e){saveNotice('Save failed. Export your progress from Nirvana before closing.');return false}}
+function flushSave(){if(saveBlocked)return false;if(shadowHealthy&&lastSavedSnapshot===JSON.stringify(S))return true;return save()}
+function replaceSave(next,suffix){checkSaveState(next);const shadow=SaveStore.replace(localStorage,KEY,next,suffix);S=next;saveBlocked=false;saveRecoveryNote='';rememberSaved(shadow)}
 
 function saveCatalog(){return {realms:NAMES.length,bloodlines:BL.length,story:STORY.length,characterIndices:{root:ROOT.length,body:BODY.length,el:EL.length,o:ORIGIN.length},look:Object.fromEntries(Object.entries(LOOK).map(([k,v])=>[k,v[1].length])),pets:PET,activities:ACT,tech:TECH,relics:RELIC,goldenFingers:GF,secrets:SECRET,gear:GEAR.length,rarities:RAR.length,sects:SECT.length,missions:MIS,fingers:FINGER.length}}
 
 function checkSaveState(next){const previous=S;try{S=next;if(![rate(),cost(),ward(),st().atk,st().hp].every(Number.isFinite))throw Error('Invalid derived stats');bird(dl(),S.bl,S.r)}finally{S=previous}}
 
-function loadSave(){try{const loaded=SaveStore.load(localStorage,KEY,fresh(),saveCatalog());checkSaveState(loaded.state);S=loaded.state;return loaded.existed}catch(e){saveBlocked=true;saveNotice('Existing save could not be loaded or backed up. Autosave disabled. Import a valid backup or explicitly erase to recover.');return false}}
+function loadSave(){try{const loaded=SaveStore.load(localStorage,KEY,fresh(),saveCatalog(),checkSaveState);S=loaded.state;if(loaded.existed){lastSavedAt=S.t;lastSavedSnapshot=JSON.stringify(S);shadowHealthy=localStorage.getItem(KEY+'-bak')===localStorage.getItem(KEY);if(loaded.recovered){saveRecoveryNote='Recovered from the last local backup. Export your progress.';saveNotice(saveRecoveryNote)}}saveClock();return loaded.existed}catch(e){saveBlocked=true;saveNotice('Existing save could not be loaded or backed up. Autosave disabled. Import a valid backup or explicitly erase to recover.');return false}}
 
 function offline(){const dt=Math.min(43200,(Date.now()-S.t)/1000);if(dt<30||!S.ch)return;const q=S.q,j=S.j,before={...S.mats};S.q=Math.max(q,Math.min(cost(),q+rate()*dt));
 for(const a in S.work){const n=Math.min(8000,dt/dur(a)|0);for(let i=0;i<n;i++)cycle(a,true)}
@@ -45,6 +47,7 @@ const $=id=>document.getElementById(id),R=Math.random,KEY='phoenix-ash-v1';
 const fresh=()=>({r:0,q:0,j:0,f:0,bl:0,fq:0,fm:1,mats:{},pills:{qi:0,ward:0,treat:0},pets:{},on:[],work:{},prog:{},gf:{},aff:{},quest:{},tal:{},sev:[],story:0,won:0,duel:0,surge:0,age:0,crystals:0,n:{},claimed:{},tech:[],seals:10,pity:0,relics:{},temper:0,elv:0,found:{},cd:{},t:Date.now()});
 
 let S=fresh(),tab='cult',busy=false,msg='',saveBlocked=false;
+let lastSavedAt=null,lastSavedSnapshot=null,shadowHealthy=false,saveRecoveryNote='';
 
 const fmt=n=>{const u=['','K','M','B','T','Qa'];let i=0;while(n>=1000&&i<5){n/=1000;i++}return i?n.toFixed(1)+u[i]:Math.floor(n)+''};
 
