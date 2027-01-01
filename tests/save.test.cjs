@@ -35,7 +35,7 @@ function game(store=storage(),source=main,old=false) {
   for(const script of Array.isArray(source)?source:[source])vm.runInContext(script,c);
   return {run:code=>vm.runInContext(code,c),el,store,setRandom:v=>fixedRandom=v,dispatch:(event,arg)=>listeners[event](arg),hidden:()=>{doc.visibilityState='hidden';listeners.visibilitychange()},state:()=>JSON.parse(vm.runInContext('JSON.stringify(S)',c))};
 }
-const fixture=()=>{const g=game();const s=g.state();return {...s,ch:{name:'Legacy Ember',g:'Female',o:2,root:1,body:0,el:0,look:{p:1,c:1,t:2,e:0,a:0}},intro:1,done:7,r:13,bl:2,j:4000,q:100,
+const fixture=()=>{const g=game();const s=JSON.parse(g.run("JSON.stringify(fresh())"));return {...s,ch:{name:'Legacy Ember',g:'Female',o:2,root:1,body:0,el:0,look:{p:1,c:1,t:2,e:0,a:0}},intro:1,done:7,r:13,bl:2,j:4000,q:100,
   pills:{qi:3},claimed:{found:1},pets:{fox:{l:2,e:0}},on:['fox'],work:{hunt:'me'},gear:[{id:'fixture-1',i:0,r:0,lv:2,subs:[['atk',0.02]]}],eq:{0:'fixture-1'},tech:['buffet'],futureFlag:{keep:true},isle:{historical:true},t:now,
   got2:Object.fromEntries(Array.from({length:33},(_,i)=>[i,1])),finger:1};};
 test('fresh boot and save',()=>{const g=game();assert.equal(g.state().r,0);assert.match(g.el('modal').innerHTML,/Hatch your phoenix/);assert.equal(g.run('save()'),true);assert.ok(g.store.getItem(KEY));});
@@ -400,4 +400,19 @@ test('bloodline passives cap at two and lethal protection resets per fight',()=>
   assert.equal(g.run('const battle=skillEncounter(0);battle.survive(-1,100)'),15);
   assert.equal(g.run('battle.survive(0,100)'),0);
   assert.equal(g.run('skillEncounter(0,true).survive(0,100)'),15);
+});
+test('legacy saves with unused slots retain the exact loadout after reloading',()=>{
+  const s=fixture();
+  assert.equal(s.skillsVersion,undefined);
+  const g=game(storage({[KEY]:JSON.stringify(s)}));
+  assert.deepEqual(g.state().tech,['buffet']);
+  assert.equal(g.state().learned.art3,'Legacy');
+  g.run('save()');
+  assert.deepEqual(game(g.store).state().tech,['buffet']);
+});
+test('pet treats and Imprint feeding have separate actions',()=>{
+  const g=game();
+  g.run('S.pets.fox={l:1,e:0};S.pills.treat=1;A.feed("fox");learnSkill("shroud","Jade");S.skillXp.shroud=450;A.evolve("shroud")');
+  assert.equal(g.state().pets.fox.l,2);
+  assert.equal(g.state().evolveNext,undefined);
 });

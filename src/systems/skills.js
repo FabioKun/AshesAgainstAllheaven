@@ -22,7 +22,8 @@ const activeBlood=i=>S.bl>=i&&S.passives?.includes(PASSIVE[i][0]);
 const skillSlots=r=>r>=28?5:r>=22?4:3;
 const skillRank=id=>MASTERY_XP.filter(x=>x<=(S.skillXp[id]||0)).length;
 const skillPower=id=>(1+.05*(skillRank(id)-1))*(S.skillEvo[id]?1.1:1);
-const readyToEvolve=id=>S.learned[id]&&skillRank(id)===5&&!S.skillEvo[id];
+const scalesWithMastery=id=>TECH[id][2]>0||TECH[id][4]==='heal';
+const readyToEvolve=id=>scalesWithMastery(id)&&S.learned[id]&&skillRank(id)===5&&!S.skillEvo[id];
 
 function normalizeSkills(s){
   const legacy=s.skillsVersion==null;
@@ -56,7 +57,7 @@ function normalizeSkills(s){
 }
 function readySelection(s){
   const id=s.evolveNext;
-  return typeof id==='string'&&Object.hasOwn(s.learned,id)&&s.skillXp[id]===450&&!s.skillEvo[id];
+  return typeof id==='string'&&Object.hasOwn(s.learned,id)&&scalesWithMastery(id)&&s.skillXp[id]===450&&!s.skillEvo[id];
 }
 function learnSkill(id,origin){
   if(S.learned[id])return;

@@ -68,7 +68,7 @@ function viewTech(){
     if(known){
       const rank=skillRank(id),xp=S.skillXp[id]||0;
       body+='<p>Origin · '+known+' · Rank '+rank+(S.skillEvo[id]?' · Evolved':'')+'</p>'+
-        '<small>'+(rank<5?xp+' / '+MASTERY_XP[rank]+' XP · ':'')+'+'+Math.round((skillPower(id)-1)*100)+'% damage or healing</small>';
+        '<small>'+(rank<5?xp+' / '+MASTERY_XP[rank]+' XP · ':'')+(scalesWithMastery(id)?'+'+Math.round((skillPower(id)-1)*100)+'% damage or healing':'Block stays fixed · no evolution bonus')+'</small>';
       if(readyToEvolve(id))body+=btn('evolve:'+id,S.evolveNext===id?'Selected · Cancel evolution':'Select for next evolution');
       if(!equipped)body+=btn('learn:'+id,full?'All slots filled':'Equip',full);
     }else if(IMPRINT[id]){
