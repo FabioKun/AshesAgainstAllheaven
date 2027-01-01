@@ -42,6 +42,15 @@ const assets=[...Object.keys(require('./baseline-integrity.json').assets),...ite
       await page.waitForTimeout(300);
       assert.equal(await page.evaluate(()=>S.ch.name),'Browser Smoke');
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(KEY)).ch.name),'Browser Smoke');
+      await page.locator('[data-a="tab:stats"]').click();
+      assert.equal(await page.locator('#main [data-a="hunt"],#main [data-a="roc"]').count(),0);
+      await page.locator('[data-a="tab:act"]').click();
+      assert.equal(await page.locator('#main [data-a="mini:hunt"]').count(),1);
+      assert.equal(await page.locator('#main [data-a="roc"]').count(),0);
+      await page.getByRole('button',{name:'Hunt a beast',exact:true}).click();
+      assert.equal(await page.locator('#modal h2').innerText(),'Wild Spirit Beast');
+      await page.getByRole('button',{name:'Flee',exact:true}).click();
+      await page.locator('#modal').waitFor({state:'hidden'});
       // Verify all live hunt sprites decode and use canvas drawing instead of emoji.
       assert.equal(await page.evaluate(async()=>{loadHuntImages();await Promise.all(Object.values(huntImages).map(i=>i.decode()));let draws=0;const ctx={drawImage(){draws++},fillText(){throw Error('Missing hunt sprite')}};for(const s of [...GAME,...BIG.map(b=>[b[0],'fly',2.4,'hcore',76])])drawHuntBeast(ctx,{s,x:150,y:100});return draws}),10);
       assert.equal(await page.locator('#jade .currency-icon').count(),1);

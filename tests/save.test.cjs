@@ -104,7 +104,7 @@ test('baseline parity for legacy state: formulas and gathering', {skip:!process.
 });
 
 const p0Main=process.env.P0_MAIN&&fs.readFileSync(process.env.P0_MAIN,'utf8');
-test('Current game matches P0 across stable IDs, screens, formulas and gameplay actions (except approved art and chapter notification changes)',{skip:!p0Main},()=>{
+test('Current game matches P0 across stable IDs, screens, formulas and gameplay actions (except approved art, chapter notifications and combat card relocation)',{skip:!p0Main},()=>{
   const base=fixture();
   const normalized=SaveStore.normalize(base,game().run('fresh()'),game().run('saveCatalog()'));
   const pair=(state=normalized)=>[
@@ -121,6 +121,12 @@ test('Current game matches P0 across stable IDs, screens, formulas and gameplay 
   function same(a,b,step){const next=observe(b),prev=observe(a);next.modal=normalizeArt(next.modal);next.main=normalizeArt(next.main);
     // Only the approved chapter reminder and its Cultivate notification history may differ.
     prev.main=prev.main.replace(/<div class="card"><h3>📖 A chapter is waiting<\/h3><small>[^<]*<\/small><button data-a="play:\d+" >Watch now<\/button><\/div>/g,'');
+    // Relocate exactly the existing P0 Combat card; preserve all action IDs and gates.
+    const combat=a.run('V.stats()').match(/<div class="card"><h3>Combat<\/h3>[\s\S]*?<\/div>/)?.[0];
+    assert.ok(combat);
+    prev.main=prev.main.replace(combat,'');
+    if(a.run('tab')==='act')prev.main=prev.main.replace('<div class="card"><h3>Sealed Island</h3>',combat+'<div class="card"><h3>Sealed Island</h3>');
+    prev.main=prev.main.replace('Hunts on the Stats screen drop cores and Bags of Holding.','Hunt a beast under Activities to find cores and Bags of Holding.');
     const strip=s=>{if(s?.viewed?.cult)s.viewed.cult=s.viewed.cult.filter(k=>!/^ch\d+$/.test(k));return s};
     strip(prev.state);strip(next.state);if(prev.primary&&next.primary){prev.primary=JSON.stringify(strip(JSON.parse(prev.primary)));next.primary=JSON.stringify(strip(JSON.parse(next.primary)))}
     prev.fan=prev.fan.replace(/<p>Something has changed in your story\.<\/p><button id="fgo"[^>]*>[^<]*<\/button><br>/g,'').replace('<button id="fx">Later</button>','<button id="fx">Continue</button>');
@@ -207,4 +213,21 @@ test('fractional combat health displays below one rather than zero, lethal hits 
 });
 test('story readiness remains accessible only from Story, while Cultivate retains bloodline badge',()=>{
  const s=fixture();s.r=1;s.done=1;s.intro=1;const g=game(storage({[KEY]:JSON.stringify(s)}));assert.equal(g.run('ready_ch()'),2);assert.doesNotMatch(g.run('viewCult()'),/A chapter is waiting|Watch now/);assert.match(g.run('viewStory()'),/Chapter 2/);assert.deepEqual(JSON.parse(g.run('JSON.stringify(NEWS.cult())')),['bl2']);assert.ok(JSON.parse(g.run('JSON.stringify(NEWS.story())')).includes('c2'));
+});
+
+test('turn-based hunting and realm-gated Roc are in Activities only; minigame remains separate',()=>{
+  const s=fixture();s.r=0;s.done=1;
+  const g=game(storage({[KEY]:JSON.stringify(s)}));
+  for(const realm of [0,21,22,32]){
+    g.run('S.r='+realm);
+    const stats=g.run('V.stats()'),activity=g.run('V.act()');
+    assert.doesNotMatch(stats,/data-a="(?:hunt|roc)"/);
+    assert.equal((activity.match(/data-a="hunt"/g)||[]).length,1);
+    assert.equal((activity.match(/data-a="roc"/g)||[]).length,realm>=22?1:0);
+    assert.match(activity,/data-a="mini:hunt" disabled/);
+  }
+  g.run('S.done=3;S.cd={};');
+  assert.match(g.run('V.act()'),/data-a="mini:hunt" >Hunting/);
+  assert.match(g.run('HINT.win'),/Activities/);
+  g.run('A.hunt()');assert.match(g.el('modal').innerHTML,/Wild Spirit Beast/);
 });
