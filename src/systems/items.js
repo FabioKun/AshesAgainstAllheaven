@@ -26,8 +26,14 @@ function fx4(k){return setSum(k,1)}
 
 function drop(luck=0){S.gear=S.gear||[];if(S.gear.length>=60){S.j+=200;return 'Gear bag full: sold for Jade'}const cap=Math.min(4,1+Math.floor(S.r/7));let x=R()*100/(1+luck),g=x<.3?4:x<3?3:x<13?2:x<40?1:0;g=Math.min(g,cap);const pool=GEAR.map((t,i)=>i).filter(i=>GEAR[i].g==g),y=R()*100/(1+luck*.5),r=y<5?3:y<18?2:y<45?1:0;const it={id:Date.now()+''+(R()*1e6|0),i:pool[R()*pool.length|0],r,lv:0,subs:Array.from({length:r+1},()=>subRoll(g))};S.gear.push(it);S.seen={...S.seen,[it.i]:1};return `${GRADE[g][0]} ${RAR[r][0]} ${GEAR[it.i].name}`}
 
+// Stable GEAR index only. Instance IDs, upgrades and rarity never select the artwork.
+function equipmentIcon(index,size='tile'){
+  const key=String(index).padStart(2,'0');
+  return `<img class="gear-icon gear-icon--${size}" src="assets/equipment/gear_${key}.webp" alt="" draggable="false">`;
+}
+
 function show(id,note='',lock=null){const x=S.gear.find(a=>a.id==id);if(!x)return;const t=GEAR[x.i],on=S.eq?.[t.slot]==id,s=SETS[t.set],fmtB=o=>Object.entries(o).map(([k,v])=>pct(v)+' '+k).join(', ');
-modal(t.name,`<p style="color:${GRADE[t.g][1]}"><b>${GRADE[t.g][0]} · ${RAR[x.r][0]} · ${SLOT[t.slot][0]} +${x.lv}</b></p><p>${EL[t.el][0]} element${boost(x)>1?' (matches you: +20%)':''}<br><b>${pct(mainV(x))} ${SLOT[t.slot][1]}</b><br>${x.subs.map((v,i)=>`${lock===i?'🔒 ':''}${pct(v[1])} ${v[0]}`).join('<br>')}</p><small>${s?`${s[0]} set (${setCount(t.set)} worn). 2 pieces: ${fmtB(s[3])}. 4 pieces: ${fmtB(s[4])}.`:'A unique Celestial treasure.'}</small><p>${note}</p>`,[
+modal(t.name,`${equipmentIcon(x.i,'detail')}<p style="color:${GRADE[t.g][1]}"><b>${GRADE[t.g][0]} · ${RAR[x.r][0]} · ${SLOT[t.slot][0]} +${x.lv}</b></p><p>${EL[t.el][0]} element${boost(x)>1?' (matches you: +20%)':''}<br><b>${pct(mainV(x))} ${SLOT[t.slot][1]}</b><br>${x.subs.map((v,i)=>`${lock===i?'🔒 ':''}${pct(v[1])} ${v[0]}`).join('<br>')}</p><small>${s?`${s[0]} set (${setCount(t.set)} worn). 2 pieces: ${fmtB(s[3])}. 4 pieces: ${fmtB(s[4])}.`:'A unique Celestial treasure.'}</small><p>${note}</p>`,[
 [on?'Unequip':'Equip',()=>{S.eq={...S.eq};if(on)delete S.eq[t.slot];else S.eq[t.slot]=id;show(id)}],
 ...(x.lv<15?[[`Upgrade ${Math.round(odds(x)*100)}% (${fmt(costUp(x))} Jade, ${1+(x.lv/3|0)} cores)`,()=>{const c=costUp(x),k=1+(x.lv/3|0);if(S.j<c||m('core')<k)return show(id,'Not enough Jade or Beast Cores.',lock);S.j-=c;S.mats.core-=k;const ok=R()<odds(x);if(ok)x.lv++;show(id,ok?'Upgrade succeeded!':'The refinement failed.',lock)}]]:[]),
 [`Reforge (${fmt(costRe(x,lock))} Jade)`,()=>{const c=costRe(x,lock);if(S.j<c)return show(id,'Not enough Jade.',lock);S.j-=c;x.subs=x.subs.map((v,i)=>i===lock?v:subRoll(t.g));show(id,'Stats reforged.',lock)}],
@@ -36,9 +42,9 @@ modal(t.name,`<p style="color:${GRADE[t.g][1]}"><b>${GRADE[t.g][0]} · ${RAR[x.r
 
 const actionGitem=id=>show(id);
 
-const actionDraw=n=>{n=+n;const c=800*n;if(S.j<c)return;if((S.gear||[]).length+n>60)return float('Gear bag too full. Salvage first.');S.j-=c;const got=Array.from({length:n},()=>drop());modal('From the forge',got.join('<br>'))};
+const actionDraw=n=>{n=+n;const c=800*n;if(S.j<c)return;if((S.gear||[]).length+n>60)return float('Gear bag too full. Salvage first.');S.j-=c;const got=Array.from({length:n},()=>{const name=drop();return equipmentIcon(S.gear[S.gear.length-1].i,'inline')+name});modal('From the forge',got.join('<br>'))};
 
-const actionCodex=()=>modal('Compendium of 50',GEAR.map((t,i)=>`<span style="color:${GRADE[t.g][1]}">${S.seen?.[i]?t.name:'???'}</span> <small style="display:inline">${GRADE[t.g][0]} ${SLOT[t.slot][0]}${SETS[t.set]?', '+SETS[t.set][0]:''}</small>`).join('<br>'));
+const actionCodex=()=>modal('Compendium of 50',GEAR.map((t,i)=>`${S.seen?.[i]?equipmentIcon(i,'inline'):''}<span style="color:${GRADE[t.g][1]}">${S.seen?.[i]?t.name:'???'}</span> <small style="display:inline">${GRADE[t.g][0]} ${SLOT[t.slot][0]}${SETS[t.set]?', '+SETS[t.set][0]:''}</small>`).join('<br>'));
 
 const loot=()=>{const s=basicLoot();return R()<.25?s+', '+drop():s};
 
@@ -130,5 +136,5 @@ const pct=v=>(v>0?'+':'')+Math.round(v*1000)/10+'%';
 
 const costUp=x=>Math.round(100*1.5**x.lv*(GEAR[x.i].g+1)),odds=x=>x.lv<5?1:Math.max(.25,1-(x.lv-4)*.07),costRe=(x,lock)=>500*(GEAR[x.i].g+1)**2*(lock!=null?2:1);
 
-const tile=(x,label)=>x?`<button data-a="gitem:${x.id}" aria-label="${GEAR[x.i].name}" style="margin:0;padding:2px;height:66px;background:var(--c);color:var(--i);border:3px solid ${GRADE[GEAR[x.i].g][1]};font-size:24px">${SLOT[GEAR[x.i].slot][3]}<span style="display:block;font-size:11px">${label||RAR[x.r][0]} +${x.lv}</span></button>`:`<div style="height:66px;border:2px dashed #8886;font-size:12px;text-align:center;padding-top:22px">${label}</div>`;
+const tile=(x,label)=>x?`<button data-a="gitem:${x.id}" aria-label="${GEAR[x.i].name}" style="margin:0;padding:2px;height:66px;background:var(--c);color:var(--i);border:3px solid ${GRADE[GEAR[x.i].g][1]};font-size:24px">${equipmentIcon(x.i)}<span style="display:block;font-size:11px">${label||RAR[x.r][0]} +${x.lv}</span></button>`:`<div style="height:66px;border:2px dashed #8886;font-size:12px;text-align:center;padding-top:22px">${label}</div>`;
 

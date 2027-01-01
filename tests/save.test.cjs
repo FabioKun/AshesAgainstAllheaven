@@ -116,7 +116,8 @@ test('Current game matches P0 across stable IDs, screens, formulas and gameplay 
     art:g.el('art').innerHTML,nav:g.el('nav').innerHTML,fan:g.el('fan').innerHTML,primary:g.store.getItem(KEY)});
   // Normalize only the approved item-image tags back to P0's exact emoji.
   const baselineIcons=JSON.parse(game(storage(),p0Main).run('JSON.stringify(ICO)'));
-  const normalizeArt=html=>html.replace(/<img class="item-icon(?: item-icon--detail)?" src="assets\/items\/(\w+)\.webp" alt="" draggable="false">/g,(tag,id)=>{
+  const slotIcons=JSON.parse(game(storage(),p0Main).run('JSON.stringify(GEAR.map(t=>SLOT[t.slot][3]))'));
+  const normalizeArt=html=>html.replace(/<img class="gear-icon gear-icon--tile" src="assets\/equipment\/gear_(\d\d)\.webp" alt="" draggable="false">/g,(_,id)=>slotIcons[Number(id)]).replace(/<img class="item-icon(?: item-icon--detail)?" src="assets\/items\/(\w+)\.webp" alt="" draggable="false">/g,(tag,id)=>{
     assert.ok(Object.hasOwn(baselineIcons,id),id);return baselineIcons[id];
   }).replace(/<img class="currency-icon" src="assets\/currencies\/(jade|flames|seals|crystals)\.webp" alt="" draggable="false">/g,'').replace(/<img class="pet-icon(?: pet-icon--detail)?" src="assets\/pets\/(?:parrot|mastiff|crane|fox|dragon|tortoise|hatch)\.webp" alt="" draggable="false">/g,'');
   function same(a,b,step){const next=observe(b),prev=observe(a);next.modal=normalizeArt(next.modal);next.main=normalizeArt(next.main);
@@ -415,4 +416,38 @@ test('pet treats and Imprint feeding have separate actions',()=>{
   g.run('S.pets.fox={l:1,e:0};S.pills.treat=1;A.feed("fox");learnSkill("shroud","Jade");S.skillXp.shroud=450;A.evolve("shroud")');
   assert.equal(g.state().pets.fox.l,2);
   assert.equal(g.state().evolveNext,undefined);
+});
+
+test('all equipment indices map to supplied icons regardless of rarity, level or instance ID',()=>{
+  const g=game(),manifest=require('./equipment-art-integrity.json');
+  assert.equal(g.run('GEAR.length'),50);
+  assert.equal(Object.keys(manifest).length,50);
+  g.run('S.gear=GEAR.map((t,i)=>({i,id:"piece"+(50-i),r:i%4,lv:i%16,subs:[]}));S.eq={0:"piece50",5:"piece1"};S.seen={0:1,49:1}');
+  const before=g.state(),view=g.run('viewGear()');
+  assert.equal(view.match(/gear-icon--tile/g).length,50);
+  for(let i=0;i<50;i++){
+    const id=String(i).padStart(2,'0'),src='assets/equipment/gear_'+id+'.webp',meta=manifest[id];
+    assert.equal(g.run('GEAR['+i+'].name'),meta.name);
+    const bytes=fs.readFileSync(path.join(root,src));
+    assert.equal(bytes.length,meta.bytes);
+    assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),meta.sha256);
+    assert.equal(bytes.toString('ascii',12,16),'VP8L');
+    const bits=bytes.readUInt32LE(21);
+    assert.deepEqual([(bits&16383)+1,((bits>>>14)&16383)+1,(bits>>>28)&1],[256,256,1]);
+    assert.ok(view.includes('src="'+src+'"'));
+    for(let r=0;r<4;r++){
+      const html=g.run('tile({...S.gear['+i+'],r:'+r+'})');
+      assert.ok(html.includes('src="'+src+'"'));
+      assert.ok(html.includes(g.run('RAR['+r+'][0]')));
+    }
+    g.run('A.gitem(S.gear['+i+'].id)');
+    assert.ok(g.el('modal').innerHTML.includes('src="'+src+'"'));
+  }
+  g.run('A.codex()');
+  assert.deepEqual(g.el('modal').innerHTML.match(/gear_\d\d\.webp/g),['gear_00.webp','gear_49.webp']);
+  assert.deepEqual(g.state(),before);
+  assert.equal(g.run('save()'),true);
+  const loaded=game(g.store).state();
+  assert.deepEqual(loaded.gear,before.gear);
+  assert.deepEqual(loaded.eq,before.eq);
 });
