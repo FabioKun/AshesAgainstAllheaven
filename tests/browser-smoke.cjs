@@ -7,7 +7,8 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const root=path.resolve(__dirname,'..');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp'};
-const assets=Object.keys(require('./baseline-integrity.json').assets);
+const itemIds=Object.keys(require('./item-art-integrity.json'));
+const assets=[...Object.keys(require('./baseline-integrity.json').assets),...itemIds.map(id=>'assets/items/'+id+'.webp')];
 (async()=>{
   const server=http.createServer(async(req,res)=>{
     const prefix='/game/';
@@ -60,6 +61,21 @@ const assets=Object.keys(require('./baseline-integrity.json').assets);
       await page.getByRole('heading',{name:'Your Golden Finger awakens',exact:true}).waitFor();
       await page.getByRole('button',{name:'Continue',exact:true}).click();
       await page.locator('#modal').waitFor({state:'hidden'});
+      await page.locator('[data-a="tab:inv"]').click();
+      await page.waitForFunction(()=>document.querySelectorAll('#main .item-icon').length===17);
+      assert.deepEqual(await page.locator('#main .item-icon').evaluateAll(async images=>{
+        await Promise.all(images.map(i=>i.decode()));
+        return images.map(i=>[i.getAttribute('src'),i.naturalWidth,i.naturalHeight]);
+      }),itemIds.map(id=>['assets/items/'+id+'.webp',256,256]));
+      for(const id of ['bag','qi','rcore','koi']){
+        await page.locator('[data-a="item:'+id+'"]').click();
+        const img=page.locator('#modal .item-icon--detail');
+        await img.waitFor();
+        assert.equal(await img.getAttribute('src'),'assets/items/'+id+'.webp');
+        assert.equal(await img.evaluate(async i=>{await i.decode();return i.naturalWidth}),256);
+        await page.getByRole('button',{name:'Close',exact:true}).click();
+        await page.locator('#modal').waitFor({state:'hidden'});
+      }
       await page.evaluate(()=>tribulation(3,hp=>{window.smokeTribulationHp=hp},.2));
       await page.waitForFunction(()=>Number.isFinite(window.smokeTribulationHp));
       assert.ok(await page.evaluate(()=>window.smokeTribulationHp>0));

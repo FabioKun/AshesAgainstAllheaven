@@ -1,0 +1,70 @@
+{
+  "koi": {
+    "sha256": "4bde2a83dfe4c80a1ff646300b69d5992e99328bd1bc8cdb43b00adfc6926eda",
+    "bytes": 55972
+  },
+  "pearl": {
+    "sha256": "c183b0fb36d5f61789ccbbc650683983a952d7f91d2488117e98649189c46d18",
+    "bytes": 54952
+  },
+  "core": {
+    "sha256": "7ea6efa22d779e5138c4d15642ab94f855d623c86bb3decca6253fcbbb6307aa",
+    "bytes": 59044
+  },
+  "pelt": {
+    "sha256": "d2d9bcbaa498429d564b2bffe1352194c5542964b8841a518600805321c95d4d",
+    "bytes": 48008
+  },
+  "iron": {
+    "sha256": "ba2af34bcf9fd037000e462bbfe8153ae4684db0925959751fe02630ab43ef6f",
+    "bytes": 44364
+  },
+  "branch": {
+    "sha256": "6a3c3c5e662e273ba11421bd166154c01748cc6e92675d2074b769d58c15b7d8",
+    "bytes": 38380
+  },
+  "grass": {
+    "sha256": "1fe80a3416ef1c2e71a68a866dc5322b6ed09ea42d1a2904cd20c92ccce57d2b",
+    "bytes": 59002
+  },
+  "lotus": {
+    "sha256": "d3ee0b04db1a5b5f211e248446834c17ae2f78b453c7c2588297cdd8db686cfd",
+    "bytes": 48624
+  },
+  "marrow": {
+    "sha256": "e31814d25750810c2f527bd3a9b083052916689f3aeb0b73434e37eca05217b0",
+    "bytes": 53418
+  },
+  "tear": {
+    "sha256": "f6e62db3e2e6241b5108ebd6b634d10aa19f8964b8d52dd94716b6c4dc7fb7f3",
+    "bytes": 30750
+  },
+  "pflame": {
+    "sha256": "c226a43f502267667a3e000567deb2f245ad0f3df49f1cabdf3aa004e6f52b65",
+    "bytes": 57832
+  },
+  "rcore": {
+    "sha256": "448e22344768f6a607406b191a996153f4efc4de4d0273e4e23be8fedaebdaa2",
+    "bytes": 62792
+  },
+  "hcore": {
+    "sha256": "3b0db5aa070b749fb7e67f02321ac6dc21164fbac93d99ace25f3cc5a84b47fb",
+    "bytes": 83368
+  },
+  "bag": {
+    "sha256": "3c39be164b2fdfde43e28897abe1ec54a27877a6e44913d03bd01860da6ede43",
+    "bytes": 42716
+  },
+  "qi": {
+    "sha256": "b2d5dae3570730541e60566293645ca30826fe8d87d36682672020ad0a25cf7d",
+    "bytes": 43868
+  },
+  "ward": {
+    "sha256": "2829d2d6634b2acefbd51fa5ebacb66ad810e9027d58e9f00f17160c172ecbf1",
+    "bytes": 54902
+  },
+  "treat": {
+    "sha256": "76aa2d41f1cea279c7f2d64129be153b165cb566a0540b80a76daf47f1e4c83a",
+    "bytes": 40314
+  }
+}

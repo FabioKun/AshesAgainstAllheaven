@@ -104,7 +104,7 @@ test('baseline parity for legacy state: formulas and gathering', {skip:!process.
 });
 
 const p0Main=process.env.P0_MAIN&&fs.readFileSync(process.env.P0_MAIN,'utf8');
-test('P1 matches P0 across stable IDs, screens, artwork, formulas and gameplay actions',{skip:!p0Main},()=>{
+test('Current game matches P0 across stable IDs, screens, formulas and gameplay actions (except approved bag artwork)',{skip:!p0Main},()=>{
   const base=fixture();
   const normalized=SaveStore.normalize(base,game().run('fresh()'),game().run('saveCatalog()'));
   const pair=(state=normalized)=>[
@@ -113,14 +113,19 @@ test('P1 matches P0 across stable IDs, screens, artwork, formulas and gameplay a
   ];
   const observe=g=>({state:g.state(),modal:g.el('modal').innerHTML,modalDisplay:g.el('modal').style.display,main:g.el('main').innerHTML,
     art:g.el('art').innerHTML,nav:g.el('nav').innerHTML,fan:g.el('fan').innerHTML,primary:g.store.getItem(KEY)});
-  function same(a,b,step){assert.deepEqual(observe(b),observe(a),step)}
+  // Normalize only the approved item-image tags back to P0's exact emoji.
+  const baselineIcons=JSON.parse(game(storage(),p0Main).run('JSON.stringify(ICO)'));
+  const normalizeArt=html=>html.replace(/<img class="item-icon(?: item-icon--detail)?" src="assets\/items\/(\w+)\.webp" alt="" draggable="false">/g,(tag,id)=>{
+    assert.ok(Object.hasOwn(baselineIcons,id),id);return baselineIcons[id];
+  });
+  function same(a,b,step){const next=observe(b);next.modal=normalizeArt(next.modal);next.main=normalizeArt(next.main);assert.deepEqual(next,observe(a),step)}
   function doBoth(a,b,step){a.run(step);b.run(step);same(a,b,step)}
   for(const realm of [0,6,13,22,32]){
     const [a,b]=pair({...normalized,r:realm,bl:Math.min(4,Math.floor(realm/6)),done:10,age:40,sect:2,contrib:401,
       finger:1,thirteen:1,sky:2,mates:{0:3,2:3},ql:{gu:3},fav:'gu',pills:{qi:3,ward:5,treat:3},
       mats:{core:10,branch:20,grass:30,koi:20},aff:{gu:30,wang:20,fat:10,xu:30,s20:15,s21:20}});
     same(a,b,'boot realm '+realm);
-    const catalog='JSON.stringify({actions:Object.keys(A),views:Object.keys(V),mini:Object.keys(MINI),NAMES,TRIB,BL,MAT,ACT,PILL,PET,GF,TAL,NPC,STORY,ROOT,BODY,EL,ORIGIN,RELIC,SECRET,SECT,PLUME,ACC,LOOK,NEED,TECH,FEAT,TIER,BOOK,TALE,EVENTS,SETS,GEAR,SLOT,GRADE,RAR,SUB,FINGER,LINE,MATE,REQ,UNLOCK,ICO,IMG,PIC,SCENE})';
+    const catalog='JSON.stringify({actions:Object.keys(A),views:Object.keys(V),mini:Object.keys(MINI),NAMES,TRIB,BL,MAT,ACT,PILL,PET,GF,TAL,NPC,STORY,ROOT,BODY,EL,ORIGIN,RELIC,SECRET,SECT,PLUME,ACC,LOOK,NEED,TECH,FEAT,TIER,BOOK,TALE,EVENTS,SETS,GEAR,SLOT,GRADE,RAR,SUB,FINGER,LINE,MATE,REQ,UNLOCK,ICO:Object.keys(ICO),IMG,PIC,SCENE})';
     assert.equal(b.run(catalog),a.run(catalog),'catalog indices and text '+realm);
     const formulas='JSON.stringify({bonus:["qi","jade","ward","speed","atk","crit","yield","life","poison"].map(bonus),rate:rate(),cost:cost(),ward:ward(),jmul:jmul(),st:st(),slots:slots(),dur:dur("hunt"),art:bird(dl(),S.bl,S.r)})';
     assert.equal(b.run(formulas),a.run(formulas),'formulas and art '+realm);
@@ -135,4 +140,26 @@ test('P1 matches P0 across stable IDs, screens, artwork, formulas and gameplay a
     const [a,b]=pair({...normalized,r:1,q:1000,sect:null,done:4,finger:0});
     for(const step of ['A.brk()','A.brk()','A.zone(0)','A.wander()','isle();render()','A.quit()'])doBoth(a,b,step);
   }
+});
+
+test('all 17 item icons render in the bag and detail popup without altering inventory or save IDs',()=>{
+  const g=game(),ids=Object.keys(require('./item-art-integrity.json'));
+  g.run('S.ch={name:"Art test",g:"Female",o:0,root:0,body:0,el:0,look:{p:0,c:0,t:0,e:0,a:0}};S.intro=1;for(const k in ICO){if(k in S.pills)S.pills[k]=3;else S.mats[k]=3};tab="inv";render()');
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(Object.keys(ICO))')),ids);
+  assert.equal(g.run('KEY'),'phoenix-ash-v1');
+  const before=g.state(),view=g.el('main').innerHTML;
+  for(const id of ids){
+    assert.ok(view.includes('data-a="item:'+id+'"'),id);
+    assert.ok(view.includes('src="assets/items/'+id+'.webp"'),id);
+    g.run('A.item('+JSON.stringify(id)+')');
+    const detail=g.el('modal').innerHTML;
+    assert.ok(detail.includes('class="item-icon item-icon--detail" src="assets/items/'+id+'.webp"'),id);
+    assert.match(detail,/You hold 3/);
+    g.run('A.m(acts.length-1)');
+    assert.deepEqual(g.state(),before,id);
+  }
+  g.run('save()');
+  const again=game(g.store);
+  assert.deepEqual(again.state().mats,before.mats);
+  assert.deepEqual(again.state().pills,before.pills);
 });

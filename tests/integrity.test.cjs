@@ -62,3 +62,31 @@ test('the four P0 runtime CSS blocks are retained in the original order',{skip:!
   let last=0;
   for(const block of blocks){const at=css.indexOf(block,last);assert.ok(at>=last,'CSS block missing or reordered');last=at+block.length;}
 });
+
+test('17 supplied lossless WebP item files have exact hashes, dimensions and alpha',()=>{
+  const items=require('./item-art-integrity.json');
+  assert.equal(Object.keys(items).length,17);
+  for(const [id,entry] of Object.entries(items)){
+    const file='assets/items/'+id+'.webp',bytes=read(file);
+    assert.equal(sha(bytes),entry.sha256,id);
+    assert.equal(bytes.length,entry.bytes,id);
+    assert.equal(bytes.toString('ascii',0,4),'RIFF');
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+    // VP8L pixel header records width, height and alpha use.
+    let lossless=false;
+    for(let i=12;i+8<=bytes.length;){
+      const size=bytes.readUInt32LE(i+4),kind=bytes.toString('ascii',i,i+4);
+      assert.notEqual(kind,'VP8 ',id);
+      if(kind==='VP8L'){
+        lossless=true;assert.equal(bytes[i+8],0x2f,id);
+        const header=bytes.readUInt32LE(i+9);
+        assert.equal((header&0x3fff)+1,256,id);
+        assert.equal(((header>>>14)&0x3fff)+1,256,id);
+        assert.equal((header>>>28)&1,1,id);
+      }
+      i+=8+size+(size%2);
+    }
+    assert.ok(lossless,id);
+    assert.ok(js.includes(file),id);
+  }
+});

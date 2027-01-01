@@ -20,7 +20,7 @@ const actionUse=k=>{if(!m(k))return;if(k=='bag'){S.mats.bag--;const j=300*jmul()
 
 const actionClaim=id=>{const f=FEAT.find(x=>x[1]==id),k=+S.claimed[id]||0,t=tiers(f)[k];if(!t||f[4]()<t)return;S.claimed[id]=k+1;S.seals+=f[6]*(k+1);S.crystals+=f[7]*(k+1);float('Feat claimed',15,30)};
 
-const actionItem=k=>modal(iname(k),`<div class="big">${ICO[k]}</div><p>You hold ${fmt(qty(k))}.</p>`,[...(k=='qi'?[['Swallow',()=>A.useqi()]]:['bag','rcore','hcore'].includes(k)?[[k=='bag'?'Open':'Absorb',()=>A.use(k)]]:[]),['Close']]);
+const actionItem=k=>modal(iname(k),`<div class="big">${itemIcon(k,true)}</div><p>You hold ${fmt(qty(k))}.</p>`,[...(k=='qi'?[['Swallow',()=>A.useqi()]]:['bag','rcore','hcore'].includes(k)?[[k=='bag'?'Open':'Absorb',()=>A.use(k)]]:[]),['Close']]);
 
 function fx4(k){return setSum(k,1)}
 
@@ -87,7 +87,9 @@ Object.defineProperty(HINT,'realm',{get:()=>({1:'Fill the Qi bar, then break thr
 
 Object.defineProperty(HINT,'blood',{get:()=>({1:'Perch Branches from Spirit Wood.',2:'Sunfire Marrow drops from Hunting after Chapter 7.',3:'Vermilion Tears come from secret realm expeditions.',4:'Only the Heaven-Devouring Roc holds Primordial Flame.'})[nextTier('blood')]});
 
-const ICO={koi:'🐟',pearl:'🪩',core:'🔴',pelt:'🟫',iron:'🪵',branch:'🌿',grass:'🌱',lotus:'🌺',marrow:'🔥',tear:'💧',pflame:'☄️',rcore:'🟠',hcore:'🟣',bag:'👝',qi:'💊',ward:'🛡️',treat:'🍖'};
+const ICO={koi:'assets/items/koi.webp',pearl:'assets/items/pearl.webp',core:'assets/items/core.webp',pelt:'assets/items/pelt.webp',iron:'assets/items/iron.webp',branch:'assets/items/branch.webp',grass:'assets/items/grass.webp',lotus:'assets/items/lotus.webp',marrow:'assets/items/marrow.webp',tear:'assets/items/tear.webp',pflame:'assets/items/pflame.webp',rcore:'assets/items/rcore.webp',hcore:'assets/items/hcore.webp',bag:'assets/items/bag.webp',qi:'assets/items/qi.webp',ward:'assets/items/ward.webp',treat:'assets/items/treat.webp'};
+// Presentation only: does not alter item keys or inventory quantities.
+const itemIcon=(id,detail=false)=>ICO[id]?`<img class="item-icon${detail?' item-icon--detail':''}" src="${ICO[id]}" alt="" draggable="false">`:'';
 
 const qty=k=>k in S.pills?S.pills[k]:m(k),iname=k=>PILL[k]?PILL[k][0]:MAT[k];
 
