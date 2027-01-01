@@ -44,9 +44,10 @@ function render(){
   dots();
 }
 
-function modal(title,body,bs){let art='';
+function modal(title,body,bs,storyKey){let art='';
 const c=title.match(/^Chapter (\d+)/),npc=Object.keys(FOLK).find(k=>NPC[k]&&NPC[k][0]==title);
-if(c||title=='The Revenge Feast'){const hit=body.match(/<h3>(Enormous Bird|Bird|Fox)<\/h3>|<!--(Bird)-->/)||[],who=hit[1]||hit[2];art=backdrop(c?+c[1]:4,who||(title=='The Revenge Feast'?'Enormous Bird':''))}
+if(storyKey&&STORY_ART[storyKey])art=storyIllustration(storyKey);
+else if(c||title=='The Revenge Feast'){const hit=body.match(/<h3>(Enormous Bird|Bird|Fox)<\/h3>|<!--(Bird)-->/)||[],who=hit[1]||hit[2];art=backdrop(c?+c[1]:4,who||(title=='The Revenge Feast'?'Enormous Bird':''))}
 else if(npc)art=`<div style="float:right;margin:0 0 6px 10px">${fig(portrait(npc),104)}</div>`;
 return bs===undefined?showModal(title,art+body):showModal(title,art+body,bs)}
 

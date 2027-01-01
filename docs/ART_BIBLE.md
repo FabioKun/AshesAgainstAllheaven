@@ -40,3 +40,8 @@ Export PNG masters at 1024 × 1024, runtime lossless 256 × 256 WebP with meanin
 - Runtime icons: `assets/pets/{parrot,mastiff,crane,fox,dragon,tortoise,hatch}.webp`; exact existing PET keys and order retained. `PET_ART` and `petIcon` in src/systems/items.js handle display only.
 - Seven supplied lossless 256 × 256 RGBA WebPs, 329,630 bytes total; all seven 1024 × 1024 RGBA PNG masters remain in the original ZIP outside runtime. Alpha extrema 0–255; exact bytes retained. See tests/pet-art-integrity.json.
 - Owned pet cards show 72 px artwork; pet discovery popup shows 112 px. Undiscovered spirits retain anonymous placeholders. No pet or save changes; no new dependencies.
+
+## Batch 4 — Cinematic chapter illustrations
+- Five supplied opaque 1536 × 864 (16:9) WebP files, exact bytes, 1,627,588 bytes total. Matching PNG masters remain in original ZIP outside runtime. No cropping, new text, embedded images or save data.
+- Presentation keys in src/ui/phoenix.js STORY_ART: `ch01_breakfast`, `ch02_chase`, `ch03_fall`, `ch04_marsh`, `ch04_forest`, corresponding to assets/story/<key>.webp. Story cards show eligible chapter previews and both Chapter 4 routes. Story modal displays the matching first-person illustration; Chapter 4 entry uses the original backdrop until the player chooses a route. Existing tale node identity selects branch art, including completion; no saved route field. Later chapters retain existing backdrops.
+- Manuscript unchanged. Exact hashes and sizes in tests/story-art-integrity.json.

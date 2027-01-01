@@ -104,7 +104,7 @@ test('baseline parity for legacy state: formulas and gathering', {skip:!process.
 });
 
 const p0Main=process.env.P0_MAIN&&fs.readFileSync(process.env.P0_MAIN,'utf8');
-test('Current game matches P0 across stable IDs, screens, formulas and gameplay actions (except approved art, chapter notifications and combat card relocation and pet art)',{skip:!p0Main},()=>{
+test('Current game matches P0 across stable IDs, screens, formulas and gameplay actions (except approved art, chapter notifications and combat card relocation, pet art and story illustrations)',{skip:!p0Main},()=>{
   const base=fixture();
   const normalized=SaveStore.normalize(base,game().run('fresh()'),game().run('saveCatalog()'));
   const pair=(state=normalized)=>[
@@ -119,6 +119,12 @@ test('Current game matches P0 across stable IDs, screens, formulas and gameplay 
     assert.ok(Object.hasOwn(baselineIcons,id),id);return baselineIcons[id];
   }).replace(/<img class="currency-icon" src="assets\/currencies\/(jade|flames|seals|crystals)\.webp" alt="" draggable="false">/g,'').replace(/<img class="pet-icon(?: pet-icon--detail)?" src="assets\/pets\/(?:parrot|mastiff|crane|fox|dragon|tortoise|hatch)\.webp" alt="" draggable="false">/g,'');
   function same(a,b,step){const next=observe(b),prev=observe(a);next.modal=normalizeArt(next.modal);next.main=normalizeArt(next.main);
+    // Compare exact narrative, choices, rewards and state after removing only approved artwork.
+    next.main=next.main.replace(/<div class="story-previews(?: story-previews--routes)?">(?:<img class="story-cinema story-cinema--preview"[^>]+>)+<\/div>/g,'');
+    if(next.modal.includes('class="story-cinema story-cinema--scene"')){
+      next.modal=next.modal.replace(/<img class="story-cinema story-cinema--scene"[^>]+>/g,'');
+      prev.modal=prev.modal.replace(/(<h2>Chapter [1-4]:[^<]*<\/h2>)<div style="position:relative;margin:0 0 8px">[\s\S]*?(?=<p>)/,'$1');
+    }
     // Only the approved chapter reminder and its Cultivate notification history may differ.
     prev.main=prev.main.replace(/<div class="card"><h3>📖 A chapter is waiting<\/h3><small>[^<]*<\/small><button data-a="play:\d+" >Watch now<\/button><\/div>/g,'');
     // Relocate exactly the existing P0 Combat card; preserve all action IDs and gates.
@@ -248,4 +254,26 @@ test('pet artwork uses existing IDs and does not change saves, discovery or acti
   assert.deepEqual(g.state().pets.parrot,{l:1,e:0});
   assert.equal(g.run('save()'),true);
   assert.deepEqual(game(g.store).state().pets,g.state().pets);
+});
+
+test('cinematic chapter art uses actual route nodes, preserves story text and state',()=>{
+ const s=fixture();s.done=4;const g=game(storage({[KEY]:JSON.stringify(s)}));
+ const ids=Object.keys(require('./story-art-integrity.json'));
+ const before=g.state(),view=g.run('V.story()');
+ for(const id of ids)assert.ok(view.includes('assets/story/'+id+'.webp'),id);
+ assert.deepEqual(g.state(),before);
+ for(const [command,id] of [['intro()','ch01_breakfast'],['play(2)','ch02_chase'],['play(3)','ch03_fall']]){
+   g.run(command);assert.ok(g.el('modal').innerHTML.includes('assets/story/'+id+'.webp'),id);
+ }
+ g.run('play(4)');assert.doesNotMatch(g.el('modal').innerHTML,/assets\/story\/ch04/);
+ for(const [choice,id,finishChoice] of [[0,'ch04_marsh',0],[1,'ch04_forest',1]]){
+   g.run('play(4);A.m('+choice+')');assert.ok(g.el('modal').innerHTML.includes('assets/story/'+id+'.webp'));
+   g.run('A.m(0)');assert.ok(g.el('modal').innerHTML.includes('assets/story/'+id+'.webp'));
+   g.run('A.m('+finishChoice+');A.m(0);A.m(0)');assert.ok(g.el('modal').innerHTML.includes('assets/story/'+id+'.webp'));
+   assert.match(g.el('modal').innerHTML,/Chapter complete/);
+ }
+ assert.equal(g.state().done,4);
+ assert.equal(g.state().seals,before.seals);
+ assert.equal(g.state().crystals,before.crystals);
+ assert.deepEqual(Object.keys(g.state()).sort(),Object.keys(before).sort());
 });

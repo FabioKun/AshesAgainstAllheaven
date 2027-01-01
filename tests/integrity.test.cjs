@@ -113,3 +113,18 @@ test('seven supplied pet icons are exact lossless alpha WebP files',()=>{
   assert.ok(lossless);assert.ok(js.includes(file));
  }
 });
+
+test('five supplied story illustrations preserve exact WebP bytes and dimensions',()=>{
+ const art=require('./story-art-integrity.json');assert.equal(Object.keys(art).length,5);
+ for(const [id,entry] of Object.entries(art)){
+  const file='assets/story/'+id+'.webp',b=read(file);
+  assert.equal(sha(b),entry.sha256,id);assert.equal(b.length,entry.bytes,id);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
+  let dimensions;
+  for(let i=12;i+8<=b.length;){const n=b.readUInt32LE(i+4),k=b.toString('ascii',i,i+4),p=i+8;
+   if(k==='VP8X'){assert.equal(b[p]&16,0,'opaque');dimensions=[1+b.readUIntLE(p+4,3),1+b.readUIntLE(p+7,3)]}
+   if(k==='VP8 '&&!dimensions){assert.equal(b.toString('hex',p+3,p+6),'9d012a');dimensions=[b.readUInt16LE(p+6)&0x3fff,b.readUInt16LE(p+8)&0x3fff]}
+   if(k==='VP8L'&&!dimensions){const h=b.readUInt32LE(p+1);assert.equal((h>>>28)&1,0);dimensions=[(h&0x3fff)+1,((h>>>14)&0x3fff)+1]}
+   i+=8+n+(n%2)
+  }assert.deepEqual(dimensions,[1536,864],id);assert.ok(js.includes(file));
+ }
+});

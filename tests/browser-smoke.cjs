@@ -10,7 +10,8 @@ const root=path.resolve(__dirname,'..');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp'};
 const itemIds=Object.keys(require('./item-art-integrity.json'));
 const petIds=Object.keys(require('./pet-art-integrity.json'));
-const assets=[...petIds.map(id=>'assets/pets/'+id+'.webp'),...Object.keys(require('./baseline-integrity.json').assets),...itemIds.map(id=>'assets/items/'+id+'.webp'),...Object.keys(require('./currency-beast-art-integrity.json'))];
+const storyIds=Object.keys(require('./story-art-integrity.json'));
+const assets=[...storyIds.map(id=>'assets/story/'+id+'.webp'),...petIds.map(id=>'assets/pets/'+id+'.webp'),...Object.keys(require('./baseline-integrity.json').assets),...itemIds.map(id=>'assets/items/'+id+'.webp'),...Object.keys(require('./currency-beast-art-integrity.json'))];
 (async()=>{
   const server=http.createServer(async(req,res)=>{
     const prefix='/game/';
@@ -39,6 +40,8 @@ const assets=[...petIds.map(id=>'assets/pets/'+id+'.webp'),...Object.keys(requir
       assert.equal(await page.locator('#modal h2').innerText(),'Your fate');
       await page.locator('#modal button').first().click();
       assert.match(await page.locator('#modal h2').innerText(),/Chapter 1/);
+      assert.equal(await page.locator('#modal .story-cinema').getAttribute('src'),'assets/story/ch01_breakfast.webp');
+      assert.equal(await page.locator('#modal .story-cinema').evaluate(async img=>{await img.decode();return img.naturalWidth}),1536);
       await page.getByRole('button',{name:'Skip chapter',exact:true}).click();
       await page.waitForTimeout(300);
       assert.equal(await page.evaluate(()=>S.ch.name),'Browser Smoke');
@@ -66,12 +69,21 @@ const assets=[...petIds.map(id=>'assets/pets/'+id+'.webp'),...Object.keys(requir
       // Exercise real DOM choices, a combat turn, the live tribulation canvas,
       // and the Admin backup/restore flow in this isolated test context.
       await page.evaluate(()=>play(2));
+      assert.equal(await page.locator('#modal .story-cinema').getAttribute('src'),'assets/story/ch02_chase.webp');
       await page.getByRole('button',{name:'Roll around between the vulture’s legs',exact:true}).click();
       await page.getByRole('button',{name:'Continue',exact:true}).click();
       await page.getByRole('button',{name:'Roll toward the unknown',exact:true}).click();
       await page.getByRole('button',{name:'Continue',exact:true}).click();
       assert.equal(await page.evaluate(()=>S.done),2);
       await page.getByRole('button',{name:'Continue',exact:true}).click();
+      // Test both branch images in a disposable scene without altering actual route choices.
+      for(const [choice,id] of [['Run toward the marsh','ch04_marsh'],['Run toward the forest','ch04_forest']]){
+        await page.evaluate(()=>play(4));
+        assert.equal(await page.locator('#modal .story-cinema').count(),0);
+        await page.getByRole('button',{name:choice,exact:true}).click();
+        assert.equal(await page.locator('#modal .story-cinema').getAttribute('src'),'assets/story/'+id+'.webp');
+        assert.equal(await page.locator('#modal .story-cinema').evaluate(async img=>{await img.decode();return img.naturalHeight}),864);
+      }
       await page.evaluate(()=>{A.all();fight('Smoke Beast',0,()=>modal('Victory','Test fight complete'));});
       await page.getByRole('button',{name:'Talon Strike',exact:true}).click();
       assert.equal(await page.locator('#modal h2').innerText(),'Victory');

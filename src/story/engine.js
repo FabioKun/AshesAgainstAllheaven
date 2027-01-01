@@ -40,15 +40,16 @@ if(meet)return modal('Someone new',`<div class="big">👤</div><p>${meet[2]}</p>
 const e=EVENTS.find(x=>cleared()>=x[0]&&!(S.seenEv||{})[x[0]]);if(!e)return;const pick_=(r,g)=>()=>{const got=gain[g]();save();modal(e[1],`<p>${r}</p><small>${got}</small>`)};
 S.seenEv={...S.seenEv,[e[0]]:1};modal(e[1],`<p>${e[2]}</p>`,[[e[3],pick_(e[4],e[5])],[e[6],pick_(e[7],e[8])]])}
 
-function finish_ch(n){const title=`Chapter ${n}: ${TITLES[n]}`;let got='';
+function finish_ch(n,storyKey=storySceneKey(n)){const title=`Chapter ${n}: ${TITLES[n]}`;let got='';
 if(n==1){S.intro=1}else if(cleared()<n){S.done=n;S.seals+=5;S.crystals+=2;got='<p>+5 Seals, +2 Crystals</p>';for(const k in LOCK)if(LOCK[k]==n)got+=`<p><b>${ACT[k][0]} is now open.</b></p>`}
-save();modal(title,'<p>Chapter complete.</p>'+got)}
+save();modal(title,'<p>Chapter complete.</p>'+got,undefined,storyKey)}
 
-function tell(n,node=TALE[n]){const title=`Chapter ${n}: ${TITLES[n]}`,leave=[n==1?'Skip chapter':'Leave',()=>{if(n==1)S.intro=1}];
-if(!node.c.length)return modal(title,`<p>${node.t}</p>`,[['Next',()=>finish_ch(n)]]);
+function tell(n,node=TALE[n]){const storyKey=storySceneKey(n,node),title=`Chapter ${n}: ${TITLES[n]}`,leave=[n==1?'Skip chapter':'Leave',()=>{if(n==1)S.intro=1}];
+if(!node.c.length)return modal(title,`<p>${node.t}</p>`,[['Next',()=>finish_ch(n,storyKey)]],storyKey);
 modal(title,`<p>${node.t}</p>`,node.c.map(([label,out,to])=>[label,()=>{
-const after=to=='end'?['Try again',()=>tell(n)]:to=='back'?['Choose again',()=>tell(n,node)]:['Continue',()=>to=='done'?finish_ch(n):tell(n,to)];
-to=='end'?deathScreen(out,after[1],leave):modal(title,`<p>${out}</p>`,[after])}]).concat([leave]))}
+const choiceKey=storySceneKey(n,to)||storyKey;
+const after=to=='end'?['Try again',()=>tell(n)]:to=='back'?['Choose again',()=>tell(n,node)]:['Continue',()=>to=='done'?finish_ch(n,choiceKey):tell(n,to)];
+to=='end'?deathScreen(out,after[1],leave):modal(title,`<p>${out}</p>`,[after],choiceKey)}]).concat([leave]),storyKey)}
 
 function play(n,i,bad){n=+n;if(n>=2&&n<=4)return tell(n);playBookChapter(n,i,bad)}
 
