@@ -55,6 +55,11 @@ const assets=Object.keys(require('./baseline-integrity.json').assets);
       await page.getByRole('button',{name:'Talon Strike',exact:true}).click();
       assert.equal(await page.locator('#modal h2').innerText(),'Victory');
       await page.getByRole('button',{name:'Continue',exact:true}).click();
+      // Closing Victory allows the original Admin-unlocked Golden Finger
+      // to appear. Acknowledge it before continuing to another interaction.
+      await page.getByRole('heading',{name:'Your Golden Finger awakens',exact:true}).waitFor();
+      await page.getByRole('button',{name:'Continue',exact:true}).click();
+      await page.locator('#modal').waitFor({state:'hidden'});
       await page.evaluate(()=>tribulation(3,hp=>{window.smokeTribulationHp=hp},.2));
       await page.waitForFunction(()=>Number.isFinite(window.smokeTribulationHp));
       assert.ok(await page.evaluate(()=>window.smokeTribulationHp>0));
