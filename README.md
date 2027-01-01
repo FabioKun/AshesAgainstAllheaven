@@ -11,6 +11,7 @@ A free, mobile-first idle xianxia RPG starring a phoenix. Open `index.html` in a
 - `src/main.js`: starts the game and runs its clock.
 - `styles/game.css`: original CSS, including the four former runtime style blocks.
 - `assets/{phoenix,portraits,backgrounds}/`: 38 unchanged WebP files.
+- `assets/items/`: 17 approved transparent bag/resource icons.
 - `art-source/`: original AI-generated JPG sheets; not runtime dependencies.
 - `tools/`: chapter and side quest editors; unchanged root copies preserve old URLs.
 - `tests/`: save, story, asset, baseline, P0 parity and browser checks.

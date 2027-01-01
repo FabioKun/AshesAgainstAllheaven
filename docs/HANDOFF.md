@@ -1,4 +1,4 @@
-# Handoff — P1 cleanup candidate
+# Handoff — Batch 1 item artwork candidate
 
 Owner approved P0 and P1 cleanup; feature development and merging to main require separate approval.
 P0 parent: f53d0170aa8c3163480a9f7c99f4f042a8b54f77; original main: f230717a3cddee0fc481a8c03c2991ffed1a8c94.
@@ -7,6 +7,14 @@ P0 parent: f53d0170aa8c3163480a9f7c99f4f042a8b54f77; original main: f230717a3cdd
 - P1: one action registry (79 keys), one view registry (16 keys), one minigame registry (4 keys). Removed superseded implementations and consolidated bonus, gathering, breakthrough, render and tribulation logic. Named helpers preserve behavior and ordering. Code split into core, systems, story and UI; four style blocks moved to CSS in order.
 - No artwork, gameplay values, save schema, storage keys or existing story text changed. The save codec is byte-identical to P0.
 - Local tests: 17 passed including original baseline, P0 comparison at five realms, all screen renders, catalogs, story choices, actions and saved state; checks of protected narrative hashes, all WebPs, editor hashes and CSS order.
-- Local real-browser check could not run because Chromium executable is unavailable; GitHub workflow runs real-browser smoke. Android/tablet playthrough and actual historical save import remain manual gates (owner reported no existing normal saves).
+- P1 GitHub Actions passed all 17 tests and real-browser checks (run 53067795954). Android/tablet playthrough and actual historical save import remain manual gates (owner reported no existing normal saves).
 - Branch review only. Do not merge main. No new gameplay until approved. Admin release restriction remains. Old island schema is preserved; export before switching browser origins.
 - AI next steps: Claude can review a single system using its named file; Gemini can continue existing missing artwork tasks. Asset paths/IDs unchanged, manifest now in ui/phoenix.js.
+
+
+## Batch 1 — approved visual integration
+- Base: P1 commit 09b5e7eb52f1112b1ce0d8998fc402061b81ee9f. Separate draft review branch `art/batch1-items`.
+- Added 17 Gemini-supplied lossless WebPs under assets/items, byte-identical to the supplied ZIP. Kept all masters in the original ZIP; no runtime build step or new dependency. Original 38 assets unchanged.
+- ICO retains all 17 keys in the same order, but values now point to item artwork. Bag and item detail render the same images; quantities, item actions, save schema, and story unchanged.
+- 19 local tests passed, including original/P0 parity (normalizing only approved bag images), exact asset hashes, all 17 icon views, inventory quantities and save reload. Browser CI also checks image decoding and item popups; result tracked on the draft PR. Local real Chromium unavailable.
+- Gemini: Batch 2 currency state fields and proposed art IDs/paths are in ART_BIBLE.md. Next integration needs separate owner approval. Do not merge main.
