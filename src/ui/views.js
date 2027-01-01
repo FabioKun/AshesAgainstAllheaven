@@ -51,7 +51,48 @@ const viewCult=()=>baseCultivationView().replace(goal(),'');
 
 const viewStory=()=>(S.thirteen?card('Secret Chapter: The Thirteenth Breath',btn('breath','Watch')):'')+mainStoryView();
 
-const viewTech=()=>card(`Equipped techniques ${S.tech.length}/${slots()}`,'<small>True Phoenix Flame is innate. A fourth slot opens at First Severing and a fifth at False Immortal.</small>')+Object.entries(TECH).filter(([k,t])=>t[6]==null||(S.got2||{})[t[6]]||(t[6]<=S.r+3&&(t[6]!=12||S.door))).map(([k,t])=>{const known=S.tech.includes(k),shut=t[6]!=null&&!(S.got2||{})[t[6]];return card(t[0],`<small>${t[5]}. Cooldown ${t[3]}.${shut?' Unlocks at '+NAMES[t[6]]+'.':''}</small>${known?btn('unlearn:'+k,'Unequip'):btn('learn:'+k,t[1]?'Learn for '+fmt(t[1])+' Jade':'Equip',shut||S.j<t[1]||S.tech.length>=slots())}`)}).join('');
+function viewTech(){
+  const full=S.tech.length>=slots();
+  const header=card('Equipped techniques · '+S.tech.length+'/'+slots(),
+    '<small>True Phoenix Flame is innate. Slots open at First Severing and False Immortal. Unequip freely. Jade purchases are permanent.</small>'+
+    S.tech.map(id=>btn('unlearn:'+id,'Unequip · '+TECH[id][0])).join(''));
+  const blood=card('Bloodline passives · '+S.passives.length+'/2',PASSIVE.map(([id,text],i)=>{
+    const on=S.passives.includes(id);
+    return '<p><b>'+BL[i]+'</b> · '+text+'</p>'+(S.bl<i?'<small>Requires '+BL[i]+'</small>':
+      btn('passive:'+id,on?'Deactivate':'Activate',!on&&S.passives.length>=2));
+  }).join(''));
+  function technique(id){
+    const [name,price,,cd,,desc,r]=TECH[id],known=S.learned[id],equipped=S.tech.includes(id);
+    const gate=r!=null&&!S.got2?.[r]?' · Reach '+NAMES[r]:'';
+    let body='<small>'+desc+' · Cooldown '+cd+'</small>';
+    if(known){
+      const rank=skillRank(id),xp=S.skillXp[id]||0;
+      body+='<p>Origin · '+known+' · Rank '+rank+(S.skillEvo[id]?' · Evolved':'')+'</p>'+
+        '<small>'+(rank<5?xp+' / '+MASTERY_XP[rank]+' XP · ':'')+(scalesWithMastery(id)?'+'+Math.round((skillPower(id)-1)*100)+'% damage or healing':'Block stays fixed · no evolution bonus')+'</small>';
+      if(readyToEvolve(id))body+=btn('evolve:'+id,S.evolveNext===id?'Selected · Cancel evolution':'Select for next evolution');
+      if(!equipped)body+=btn('learn:'+id,full?'All slots filled':'Equip',full);
+    }else if(IMPRINT[id]){
+      const [need,targets,items]=IMPRINT[id],points=S.imprint[id]||0;
+      body+='<p>Imprint · '+points+' / '+need+gate+'</p><progress style="width:100%" value="'+points+'" max="'+need+'"></progress>'+
+        '<small>Wild Hunt · '+targets.join(' or ').replaceAll('_',' ')+'</small>';
+      if(points<need)for(const k of items){
+        if(['rcore','hcore'].includes(k)){
+          const next=Object.keys(IMPRINT).find(key=>canImprint(key,k));
+          body+='<p><small>Absorb '+MAT[k]+' in Bag (+'+CATALYST[k]+'). Next · '+TECH[next][0]+'</small></p>';
+        }else body+=btn('imprint:'+id+','+k,'Feed 1 '+MAT[k]+' (+'+CATALYST[k]+')',m(k)<1);
+      }
+      if(price)body+=btn('learn:'+id,'Buy for '+fmt(price)+' Jade',S.j<price);
+    }else if(TEMPERED_ART.includes(r)){
+      body+='<p>Tempering · Win a breakthrough tribulation or defeat the Island Dragon at '+NAMES[r]+' or higher.</p>';
+    }else body+='<p>Bloodline instinct · '+BL[instinctTier(r)]+gate+'</p>';
+    return card((equipped?'◆ ':'')+name,body);
+  }
+  const ids=Object.keys(TECH);
+  return header+card('Mastery','<small>Use techniques and win to earn XP. Select one Rank 5 technique to evolve at your next breakthrough tribulation or Island Dragon victory.</small>')+
+    [...S.tech,...ids.filter(k=>S.learned[k]&&!S.tech.includes(k))].map(technique).join('')+
+    blood+card('Discover arts','<small>Finish Wild Hunt rounds for Imprint. Bag absorption advances the first unfinished matching art.</small>')+
+    ids.filter(k=>!S.learned[k]).map(technique).join('');
+}
 
 const viewInfo=()=>goal()+infoWithFinger();
 

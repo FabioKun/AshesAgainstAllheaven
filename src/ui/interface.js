@@ -38,6 +38,7 @@ document.querySelectorAll(`[data-a="tab:${t}"]`).forEach(b=>{if(b.closest('nav,#
 
 function render(){
   applyPendingUnlocks();
+  refreshSkills();
   renderScreen();
   awakenGoldenFinger();
   showSectArrival();
@@ -76,7 +77,7 @@ lore:()=>['story'+S.story,...(S.r>=13?['nirvana']:[])],
 fate:()=>[...on(S.found),...Object.entries(S.relics).map(([k,v])=>k+v)],
 info:()=>['finger'+S.finger,'rank'+(S.sect!=null?rank():'')],
 stats:()=>S.r>=22?['roc']:[],
-tech:()=>on(S.got2).filter(k=>TECH['art'+k]),
+tech:()=>Object.keys(S.learned).map(id=>TECH[id][6]??id),
 inv:()=>[...Object.keys(MAT).filter(k=>m(k)>0),...Object.keys(S.pills).filter(k=>S.pills[k]>0)],
 gear:()=>(S.gear||[]).map(x=>x.id),
 feats:()=>shown().filter(f=>{const t=tiers(f)[+S.claimed[f[1]]||0];return t&&f[4]()>=t}).map(f=>f[1]+(+S.claimed[f[1]]||0)),

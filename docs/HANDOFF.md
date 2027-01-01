@@ -1,3 +1,14 @@
+# Sprint 2 — Arts development preview
+
+- Based on 710b7e4. Development only. Keep main, narrative and artwork intact. The notes below this section are historical.
+- src/systems/skills.js owns migration, unlocks and encounter rules. Existing TECH IDs and phoenix-ash-v1 remain. S.tech holds equipped IDs only, with 3/4/5 slots at realms 0/22/28. Free unequip, no refunds. Rebirth keeps ownership, ranks, evolution and passives. Old saves backfill equipped and recorded realm arts once, without replaying perks. Unrecorded former purchases cannot be inferred.
+- S.skillsVersion is set during initialization outside fresh(). S.learned, imprint, skillXp, skillEvo, passives and optional evolveNext are additive. Export before testing. Older builds can read the original loadout but do not enforce the new economy.
+- 14 instincts use original milestones and minimum bloodline tiers 0/1/2/3/4 starting at realms 0/13/22/29/32. The thirteenth level still needs its special route. Arts 25–27 and 30–31 require a qualifying victory at or above their realm. Advanced Imprints can accumulate early and unlock once the realm milestone is recorded.
+- Wild Hunt only, once per finished round. Each matching regular/super kill grants 4/20. Successful Bag absorption grants 10/25 to the first unfinished matching art. Targeted feeds cost one core/marrow/pflame for 3/15/30. Six base arts retain their Jade prices.
+- Normal and Island victories commit cooldown-weighted XP, with 5 casts per skill or 2 for heal/block. Normal enemies must be within 3 realms below the player or stronger. Island quality weights are 0.5/1/1.5. Recover waits 3 turns. Stun immunity lasts 3 turns. Weakness never stacks. Dragon rage applies once.
+- Rank thresholds 0/30/90/210/450. Damage and healing rise 5% per rank, then 10% multiplicatively on selected evolution. No control scaling or extra riders. Pure blocks earn ranks but cannot consume an evolution. Two optional passives, separate from innate True Phoenix Flame.
+- Claude can review migration, combat and tests. Gemini has no repository access. Send this section manually. P5 equipment remains next, with skill icons on hold. These balance settings still need playtesting.
+
 # Handoff — Batch 1 item artwork candidate
 
 Owner approved P0 and P1 cleanup; feature development and merging to main require separate approval.

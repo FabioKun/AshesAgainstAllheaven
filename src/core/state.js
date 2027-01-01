@@ -17,9 +17,9 @@ function replaceSave(next,suffix){checkSaveState(next);const shadow=SaveStore.re
 
 function saveCatalog(){return {realms:NAMES.length,bloodlines:BL.length,story:STORY.length,characterIndices:{root:ROOT.length,body:BODY.length,el:EL.length,o:ORIGIN.length},look:Object.fromEntries(Object.entries(LOOK).map(([k,v])=>[k,v[1].length])),pets:PET,activities:ACT,tech:TECH,relics:RELIC,goldenFingers:GF,secrets:SECRET,gear:GEAR.length,rarities:RAR.length,sects:SECT.length,missions:MIS,fingers:FINGER.length}}
 
-function checkSaveState(next){const previous=S;try{S=next;if(![rate(),cost(),ward(),st().atk,st().hp].every(Number.isFinite))throw Error('Invalid derived stats');bird(dl(),S.bl,S.r)}finally{S=previous}}
+function checkSaveState(next){normalizeSkills(next);const previous=S;try{S=next;if(![rate(),cost(),ward(),st().atk,st().hp].every(Number.isFinite))throw Error('Invalid derived stats');bird(dl(),S.bl,S.r)}finally{S=previous}}
 
-function loadSave(){try{const loaded=SaveStore.load(localStorage,KEY,fresh(),saveCatalog(),checkSaveState);S=loaded.state;if(loaded.existed){lastSavedAt=S.t;lastSavedSnapshot=JSON.stringify(S);shadowHealthy=localStorage.getItem(KEY+'-bak')===localStorage.getItem(KEY);if(loaded.recovered){saveRecoveryNote='Recovered from the last local backup. Export your progress.';saveNotice(saveRecoveryNote)}}saveClock();return loaded.existed}catch(e){saveBlocked=true;saveNotice('Existing save could not be loaded or backed up. Autosave disabled. Import a valid backup or explicitly erase to recover.');return false}}
+function loadSave(){try{const loaded=SaveStore.load(localStorage,KEY,fresh(),saveCatalog(),checkSaveState);S=loaded.existed?loaded.state:normalizeSkills(loaded.state);if(loaded.existed){lastSavedAt=S.t;lastSavedSnapshot=JSON.stringify(S);shadowHealthy=localStorage.getItem(KEY+'-bak')===localStorage.getItem(KEY);if(loaded.recovered){saveRecoveryNote='Recovered from the last local backup. Export your progress.';saveNotice(saveRecoveryNote)}}saveClock();return loaded.existed}catch(e){normalizeSkills(S);saveBlocked=true;saveNotice('Existing save could not be loaded or backed up. Autosave disabled. Import a valid backup or explicitly erase to recover.');return false}}
 
 function offline(){const dt=Math.min(43200,(Date.now()-S.t)/1000);if(dt<30||!S.ch)return;const q=S.q,j=S.j,before={...S.mats};S.q=Math.max(q,Math.min(cost(),q+rate()*dt));
 for(const a in S.work){const n=Math.min(8000,dt/dur(a)|0);for(let i=0;i<n;i++)cycle(a,true)}
@@ -32,7 +32,7 @@ function unlockAdminProgress(){if(!keepBackup())return;Object.assign(S,{intro:1,
 
 function actionUp(){if(!keepBackup())return;S.r=Math.min(32,S.r+1);draw()}
 
-function actionDown(){if(!keepBackup())return;S.r=Math.max(0,S.r-1);draw()}
+function actionDown(){if(!keepBackup())return;S.r=Math.max(0,S.r-1);refreshSkills();draw()}
 
 function actionRich(){if(!keepBackup())return;S.j+=1e9;S.f+=1000;S.seals+=1000;S.crystals+=100;for(const k in MAT)S.mats[k]=m(k)+100}
 

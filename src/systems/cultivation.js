@@ -5,7 +5,7 @@ function giveGF(){const k=Object.keys(GF).find(k=>!S.gf[k]);if(!k){S.f+=10;retur
 function baseBreakthrough(){S.r+=S.r==11&&!S.door?2:1;S.q=0;float('Breakthrough!',30);story();fateBreak();draw();render()}
 
 function attemptBreakthrough(){if(busy||S.q<cost()||S.r>=32)return;const n=S.r==11&&!S.door?13:S.r+1;
-const go=()=>TRIB.includes(n)?tribulation(n,hp=>{if(hp<=0){S.q*=.7;modal('Backlash','The lightning scatters your Qi. You keep your realm and lose 30% of your Qi.')}else{if(n==13){const q=hp>85?['Perfect',1.6]:hp>60?['Flawless',1.35]:hp>30?['Cracked',1.15]:['Flawed',1];S.fq=q[0];S.fm=q[1]}advance();if(n==13)float(S.fq+' Foundation',20,55)}render()}):advance();
+const go=()=>TRIB.includes(n)?tribulation(n,hp=>{if(hp<=0){S.q*=.7;modal('Backlash','The lightning scatters your Qi. You keep your realm and lose 30% of your Qi.')}else{if(n==13){const q=hp>85?['Perfect',1.6]:hp>60?['Flawless',1.35]:hp>30?['Cracked',1.15]:['Flawed',1];S.fq=q[0];S.fm=q[1]}advance();temperSkills();if(n==13)float(S.fq+' Foundation',20,55)}render()}):advance();
 if(n>=22&&n<=24){const t=[['the Mortal Self','A childhood home burns in your heart-trial.'],['the Attachment','Your master’s voice asks you to stay.'],['the Name','Allheaven offers to remember you, if you kneel.']][n-22];
 modal('Sever '+t[0],`<p>${t[1]} What do you cut away?</p>`,[['Fear (+defense)',()=>{S.sev[n-22]='ward';go()}],['Greed (+Qi)',()=>{S.sev[n-22]='qi';go()}],['Poverty (+Jade)',()=>{S.sev[n-22]='jade';go()}],['Not yet']])}else go()}
 
@@ -17,7 +17,7 @@ function actionTrial(){const p=1000;if(S.j<p)return;S.j-=p;tribulation(34,hp=>{h
 
 function actionTal(k){const p=3*(tal(k)+1);if(S.f<p)return;S.f-=p;S.tal[k]=tal(k)+1}
 
-function actionNirv(){if(S.r<13)return;const g=Math.floor((S.r-12)**1.5*3*S.fm);modal('Enter Nirvana?',`<p>Burn your realm, Qi and Foundation for <b>${g} Nirvana Flames</b>. Blood, talents, pets, Golden Fingers, goods and story remain.</p>`,[['Burn',()=>{S.f+=g;S.age=0;S.seals+=10;S.reb=1;S.best=Math.max(S.best||0,S.r);S.r=S.q=0;S.fm=1;S.fq=0;S.sev=[];draw();float('Reborn in flame',25)}],['Stay']])}
+function actionNirv(){if(S.r<13)return;const g=Math.floor((S.r-12)**1.5*3*S.fm);modal('Enter Nirvana?',`<p>Burn your realm, Qi and Foundation for <b>${g} Nirvana Flames</b>. Blood, talents, pets, Golden Fingers, goods and story remain.</p>`,[['Burn',()=>{S.f+=g;S.age=0;S.seals+=10;S.reb=1;S.best=Math.max(S.best||0,S.r);S.r=S.q=0;refreshSkills();S.fm=1;S.fq=0;S.sev=[];draw();float('Reborn in flame',25)}],['Stay']])}
 
 function goal(){const b=S.best=Math.max(S.best||0,S.r,STORY[S.story][0]),G=[
 [b>=1,'Make your first breakthrough','Fill the Qi bar, then press Break through.'],
@@ -108,8 +108,8 @@ if(hp>0&&left>0)return requestAnimationFrame(loop);box.style.display='none';busy
 heaven?scene('Defy Allheaven',[['🌌','Every star goes out at once.'],['👁️','The sky opens its eye. It has been watching since the egg.'],['👁️','“You were born because I allowed it.”'],['🐦‍🔥','You spread your wings.']],go):go()}
 
 function advance(){S.lastGain='';const q=rate(),p=st();baseBreakthrough();const got=[];
-for(const k in UNLOCK)if(S.r>=+k&&(k!=12||S.thirteen)&&!(S.got2||{})[k]){S.got2={...S.got2,[k]:1};UNLOCK[k][1]();got.push(UNLOCK[k][0])}
-if(S.r==12){S.thirteen=1;got.push('The impossible thirteenth level: +15% Qi, Attack and Defense, forever')}
+for(const k in UNLOCK)if(S.r>=+k&&(k!=12||S.thirteen)&&!(S.got2||{})[k]){S.got2={...S.got2,[k]:1};UNLOCK[k][1]();refreshSkills();if(S.learned['art'+k])got.push(UNLOCK[k][0])}
+if(S.r==12){S.thirteen=1;applyPendingUnlocks();refreshSkills();got.push('The impossible thirteenth level: +15% Qi, Attack and Defense, forever')}
 const now=st(),f=$('fan');
 f.innerHTML=`<div class="ring"></div><div class="ring"></div><div class="ring"></div><svg viewBox="-90 -80 180 190" width="190" height="170">${bird(dl(),S.bl,S.r)}</svg><h1>BREAKTHROUGH</h1><h2>${NAMES[S.r]}</h2><p>Qi per second ${q<100?q.toFixed(1):fmt(q)} → <b>${rate()<100?rate().toFixed(1):fmt(rate())}</b><br>Vitality ${fmt(p.hp)} → <b>${fmt(now.hp)}</b><br>Attack ${fmt(p.atk)} → <b>${fmt(now.atk)}</b></p>${got.map(g=>`<p>✨ <b>Unlocked:</b> ${g}</p>`).join('')}<button id="fx">Continue</button>`;
 f.style.display='block';f.scrollTop=0;$('fx').onclick=()=>{f.style.display='none'};save();
@@ -132,7 +132,7 @@ const rate=()=>.7*1.22**S.r*S.fm*(1+.5*S.bl)*(1+.25*tal('qi')+pet('qi')+sev('qi'
 
 const jmul=()=>(1+.35*S.r)*S.fm*(1+.25*tal('jade')+pet('jade')+sev('jade')+bonus('jade'));
 
-const ward=()=>1+.2*S.bl+.15*tal('ward')+pet('ward')+sev('ward')+bonus('ward');
+const ward=()=>(1+.2*S.bl+.15*tal('ward')+pet('ward')+sev('ward')+bonus('ward'))*(activeBlood(3)?1.08:1);
 
 const ROOT=[['Mixed Mortal Root',50,1],['Earth Root',28,1.15],['Heaven Root',15,1.3],['Variant Root',5.5,1.5],['Immortal Root',1.5,1.8]];
 
