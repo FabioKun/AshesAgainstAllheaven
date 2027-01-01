@@ -92,6 +92,12 @@ nav{background:#173a31;border-top:3px solid #c9a24a}nav button{background:none;c
 .art-filters [aria-pressed=true],.art-slots button{background:#185848;color:#fff4d6;box-shadow:none}
 .art-row{display:grid;grid-template-columns:40px 1fr 16px;align-items:center;text-align:left;gap:10px;width:100%;margin:4px 0;padding:7px}
 .art-row[aria-expanded=true]{border-color:#dcaa4b}
-.art-mark{display:grid;place-items:center;height:40px;border-radius:50%;background:#542822;color:#ffdd94;border:1px solid #ce9c54}
 .art-row small,.art-row progress{display:block;width:100%;margin:2px 0}
 .art-row progress{height:6px;accent-color:#ca902d}
+
+.skill-icon{display:inline-block;vertical-align:middle;object-fit:contain;pointer-events:none;margin-right:5px}
+.art-row .skill-icon{margin:0}
+.art-slots .skill-icon{display:block;margin:auto}
+#modal button .skill-icon{width:32px;height:32px}
+/* The Dao Echo Barrier master has ink extending to the corners. */
+.skill-icon[src$="/art26.webp"]{clip-path:circle(50%)}

@@ -22,7 +22,7 @@ const combatHp=n=>n<=0?'0':n<1?'&lt;1':fmt(n);
 
 function fight(name,lv,win,deadly){const lose=LOSE;LOSE=null;const p=st(),full=p.hp,e={hp:90*1.2**lv,atk:10*1.2**lv},battle=skillEncounter(lv),cd=battle.cd;let hp=full,eh=e.hp,block=0,used=0,settled=false;busy=true;FS={turns:0,heal:0,hp:1};
 const moves={breath:['True Phoenix Flame',0,2.2,3,''],...Object.fromEntries(S.tech.map(k=>[k,TECH[k]]))},end=won=>{settled=true;battle.finish(won);busy=false};
-const turn=log=>modal(name,`<p>You ${combatHp(hp)}/${fmt(full)}<br>Foe ${combatHp(eh)}/${fmt(e.hp)}</p><small>${log}</small>`,[['Talon Strike',()=>act()],...Object.entries(moves).map(([k,t])=>cd[k]?[`${t[0]}: wait ${cd[k]} turn${cd[k]>1?'s':''}`,()=>turn(t[0]+' is not ready.')]:[t[0],()=>act(k)]),cd.preen?['Recover: wait '+cd.preen,()=>turn('Recover is not ready.')]:['Recover (+25%)',()=>act('preen')],...(deadly?[]:[['Flee',()=>{count('flee');end()}]])]);
+const turn=log=>modal(name,`<p>You ${combatHp(hp)}/${fmt(full)}<br>Foe ${combatHp(eh)}/${fmt(e.hp)}</p><small>${log}</small>`,[['Talon Strike',()=>act()],...Object.entries(moves).map(([k,t])=>cd[k]?[`${moveLabel(k,t[0])}: wait ${cd[k]} turn${cd[k]>1?'s':''}`,()=>turn(t[0]+' is not ready.')]:[moveLabel(k,t[0]),()=>act(k)]),cd.preen?['Recover: wait '+cd.preen,()=>turn('Recover is not ready.')]:['Recover (+25%)',()=>act('preen')],...(deadly?[]:[['Flee',()=>{count('flee');end()}]])]);
 const act=k=>{if(settled)return;
 const t=moves[k],cast=battle.cast(k,t);
 if(!cast)return;
@@ -47,7 +47,7 @@ function brawl(name,face,boss,win){const I=isle(),p=st(),full=p.hp,max=p.atk*(bo
 const moves={talon:['Talon Strike',0,1,0,''],flame:['True Phoenix Flame',0,2.2,3,''],...Object.fromEntries(S.tech.map(k=>[k,TECH[k]])),rest:['Recover',0,0,3,'heal']};
 const bar=(v,m,c)=>`<div class="bar"><i style="width:${Math.max(0,v/m*100)}%;background:${c}"></i></div>`;
 const view=(log,cls='')=>`<div style="display:flex;justify-content:space-between;align-items:center"><svg viewBox="-90 -80 180 190" width="110">${bird(dl(),S.bl,S.r)}</svg><div class="${cls}" style="font-size:${boss?80:54}px">${face}</div></div>You${bar(hp,full,'#27705a')}${name}${bar(eh,max,'#a82d22')}<p>${log}</p>`;
-const turn=(log,cls)=>{busy=true;const heavy=R()<(boss?.35:.2);modal(name,view(log+(heavy?'<br><b>It is gathering a heavy blow!</b>':''),cls),Object.entries(moves).map(([k,t])=>cd[k]?[`${t[0]} (${cd[k]})`,()=>turn(t[0]+' is not ready.')]:[t[0],()=>use(k,heavy)]).concat([['Retreat',()=>{settled=true;battle.finish(false);busy=false;I.hp=Math.max(.15,hp/full)}]]))};
+const turn=(log,cls)=>{busy=true;const heavy=R()<(boss?.35:.2);modal(name,view(log+(heavy?'<br><b>It is gathering a heavy blow!</b>':''),cls),Object.entries(moves).map(([k,t])=>cd[k]?[`${moveLabel(k,t[0])} (${cd[k]})`,()=>turn(t[0]+' is not ready.')]:[moveLabel(k,t[0]),()=>use(k,heavy)]).concat([['Retreat',()=>{settled=true;battle.finish(false);busy=false;I.hp=Math.max(.15,hp/full)}]]))};
 const use=(k,heavy)=>{if(settled)return;const t=moves[k],fx=t[4],cast=battle.cast(k,t);
 if(!cast)return;
 turns++;

@@ -1,3 +1,7 @@
+# P7 — Skill artwork
+
+Development branch art/p7-skills from 47fa257. Artwork replaces initials on Arts rows and appears in equipped slots, details, bloodline passives and normal and island move buttons including cooldowns. Both modes share one innate flame. No save, balance or narrative changes. Tests check catalog coverage, artwork hashes, browser decoding and both move lists. Check button wrapping on a small phone.
+
 # Arts interface and Sprint 2 review
 
 Based on 87c0d8f. Arts uses local filters and expandable details. Initials and equipped markers stand in for the pending P7 icons. Full Qi allows graded core absorption only with a valid Imprint target. Wild Hunt sets a 60-second cooldown on entry and retains the completion cooldown. Admin bypass remains. No shared block lockout or changes to passive defaults. Test equipment changes, full Qi and quitting after a super beast kill.

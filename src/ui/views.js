@@ -99,7 +99,7 @@ function artRow(id){
     target?'Imprint '+Math.floor(100*points/target)+'%':TEMPERED_ART.includes(r)?'Tempering':'Bloodline';
   const bar=target?`<progress value="${points}" max="${target}" aria-label="${known?'Mastery':'Imprint'}"></progress>`:'';
   return `<button class="art-row" data-a="artFocus:${id}" aria-expanded="${artFocus===id&&!fromSlot}">
-    <span class="art-mark" aria-hidden="true">${S.tech.includes(id)?'◆':(''+name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span>
+    ${skillIcon(id)}
     <span>${name}<small>${text}${S.tech.includes(id)?' · Equipped':''}</small>${bar}</span>
     <span aria-hidden="true">${artFocus===id&&!fromSlot?'−':'+'}</span></button>`;
 }
@@ -107,14 +107,14 @@ function artRow(id){
 function viewTech(){
   const full=S.tech.length>=slots();
   const header=card('Equipped techniques · '+S.tech.length+'/'+slots(),
-    '<small>True Phoenix Flame is innate. Slots open at First Severing and False Immortal. Unequip freely. Jade purchases are permanent.</small>'+
+    skillIcon('true_phoenix_flame')+'<small>True Phoenix Flame is innate. Slots open at First Severing and False Immortal. Unequip freely. Jade purchases are permanent.</small>'+
     '<div class="art-slots">'+Array.from({length:slots()},(_,i)=>{
       const id=S.tech[i];
-      return id?btn('artFocus:slot-'+id,TECH[id][0]+' · Rank '+skillRank(id)):'<span>Empty</span>';
+      return id?btn('artFocus:slot-'+id,skillIcon(id)+TECH[id][0]+' · Rank '+skillRank(id)):'<span>Empty</span>';
     }).join('')+'</div>');
   const blood=card('Bloodline passives · '+S.passives.length+'/2',PASSIVE.map(([id,text],i)=>{
     const on=S.passives.includes(id);
-    return '<p><b>'+BL[i]+'</b> · '+text+'</p>'+(S.bl<i?'<small>Requires '+BL[i]+'</small>':
+    return '<p>'+skillIcon(id)+'<b>'+BL[i]+'</b> · '+text+'</p>'+(S.bl<i?'<small>Requires '+BL[i]+'</small>':
       btn('passive:'+id,on?'Deactivate':'Activate',!on&&S.passives.length>=2));
   }).join(''));
   function technique(id){
@@ -141,7 +141,7 @@ function viewTech(){
     }else if(TEMPERED_ART.includes(r)){
       body+='<p>Tempering · Win a breakthrough tribulation or defeat the Island Dragon at '+NAMES[r]+' or higher.</p>';
     }else body+='<p>Bloodline instinct · '+BL[instinctTier(r)]+gate+'</p>';
-    return card((equipped?'◆ ':'')+name,body);
+    return card((equipped?'◆ ':'')+name,skillIcon(id)+body);
   }
   const ids=Object.keys(TECH);
   const shown=ids.filter(id=>artFilter==='All'||artGroup(id)===artFilter);

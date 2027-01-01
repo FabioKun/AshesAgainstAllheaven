@@ -54,3 +54,8 @@ Export PNG masters at 1024 × 1024, runtime lossless 256 × 256 WebP with meanin
 ## P6 — Sealed Island
 Ten original 256 × 256 transparent lossless WebPs under assets/island/tiles/, tile_00.webp through tile_09.webp. In tile ID order they depict a stone path, chest, fiend, cage, crystals, rock, dragon, key, hot spring and scroll. PNG masters remain in ashes_p6_sealed_island_tiles.zip. Use 36 px sprites with light and dark CSS edging on grey and ochre. Keep claimed spaces clear and the phoenix above its current tile. Hashes live in tests/island-art-integrity.json.
 Playtest update — the open path slab now fills each cell. Objects scale with the board. The dragon has a red BOSS marker.
+
+## P7 — Skill icons
+- 37 original 256 × 256 lossless WebPs with alpha in assets/skills/ (3,513,822 bytes). Names follow 31 TECH keys and 5 PASSIVE IDs. true_phoenix_flame.webp covers both breath and flame. No new gameplay IDs.
+- The 1024 × 1024 RGBA masters remain in ashes_p7_skills.zip. Verified archive CRC, dimensions, alpha, resized pixel agreement and 40 px light/dark previews. art26 has ink touching the corners, masked by CSS for display only.
+- Arts uses 40 px images and combat buttons use 32 px. Keep text labels. See tests/skill-art-integrity.json for exact hashes.
