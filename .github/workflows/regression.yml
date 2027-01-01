@@ -16,10 +16,10 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          node --check src/core/save.js
-          node --check src/main.js
+          find src -name "*.js" -exec node --check {} \;
           git show f230717a3cddee0fc481a8c03c2991ffed1a8c94:index.html > "$RUNNER_TEMP/baseline.html"
-          BASELINE_HTML="$RUNNER_TEMP/baseline.html" node --test tests/*.test.cjs
+          git show f53d0170aa8c3163480a9f7c99f4f042a8b54f77:src/main.js > "$RUNNER_TEMP/p0-main.js"
+          BASELINE_HTML="$RUNNER_TEMP/baseline.html" P0_MAIN="$RUNNER_TEMP/p0-main.js" node --test tests/*.test.cjs
       - run: |
           npm install --no-save --no-package-lock playwright@1.62.1
           npx playwright install --with-deps chromium

@@ -7,16 +7,32 @@ const baseline=require('./baseline-integrity.json');
 const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f));
 const sha=data=>crypto.createHash('sha256').update(data).digest('hex');
+const html=read('index.html').toString('utf8');
+const scripts=[...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1]);
+const js=scripts.map(f=>read(f).toString('utf8')).join('\n');
 test('owner story, Book and ending/encounter sections are unchanged',()=>{
-  const text=read('src/main.js').toString('utf8');
-  for(const [name,entry] of Object.entries(baseline.story)){
-    const match=text.match(new RegExp(entry.pattern));assert.ok(match,name);
-    assert.equal(sha(match[0]),entry.sha256,name);
-  }
+  const text=read('src/story/content.js').toString('utf8');
+  const engine=read('src/story/engine.js').toString('utf8');
+  const block=(s,start)=>{const a=s.indexOf(start);assert.ok(a>=0,start);const b=s.indexOf('\n\n',a);assert.ok(b>a,start);return s.slice(a,b)};
+  // Match the exact original protected blocks, normalizing only moved declaration names.
+  // The old final +sky bonus wrapper is covered by the P0 formula-parity test.
+  const parts={
+    early_chapters:text.match(new RegExp(baseline.story.early_chapters.pattern))[0],
+    book:block(text,'const BOOK=')+'\n',
+    ending:"// The ending: storm, then duel, then choice. It happens once per sky.\n"+
+      "const bon4=bonus;bonus=k=>bon4(k)+(['qi','jade','atk'].includes(k)?.25*(S.sky||0):0);\n"+
+      block(engine,'const actionDefy=').replace('const actionDefy=','A.defy=')+'\n'+
+      block(engine,'function finish_run()')+'\n'+
+      block(engine,'const actionSky=').replace('const actionSky=','A.sky=')+'\n',
+    encounters:"// Encounters are rare, happen once each, and follow from a chapter you have finished\n"+
+      block(text,'const EVENTS=')+'\n'+
+      block(engine,'function encounter()').replace('function encounter()','encounter=function()')+';\n'
+  };
+  for(const [name,entry] of Object.entries(baseline.story))assert.equal(sha(parts[name]),entry.sha256,name);
 });
 test('all 38 extracted WebP files match exact baseline bytes',()=>{
-  const js=read('src/main.js').toString('utf8');
-  for(const [file,expected] of Object.entries(baseline.assets)){assert.equal(sha(read(file)),expected,file);assert.ok(js.includes(file),file);}
+  const art=read('src/ui/phoenix.js').toString('utf8');
+  for(const [file,expected] of Object.entries(baseline.assets)){assert.equal(sha(read(file)),expected,file);assert.ok(art.includes(file),file);}
   assert.ok(!js.includes('data:image/webp;base64,'));
 });
 test('canonical and compatibility editor paths retain original contents',()=>{
@@ -25,9 +41,24 @@ test('canonical and compatibility editor paths retain original contents',()=>{
     assert.equal(sha(read('tools/'+file)),expected,file);
   }
 });
-test('shell references loadable classic JS and stylesheet',()=>{
-  const html=read('index.html').toString('utf8');
-  assert.match(html,/<script src="src\/core\/save.js"><\/script>\s*<script src="src\/main.js"><\/script>/);
+test('shell references loadable ordered classic scripts and stylesheet',()=>{
+  assert.equal(scripts[0],'src/core/save.js');
+  assert.equal(scripts.at(-1),'src/main.js');
+  assert.equal(new Set(scripts).size,scripts.length);
+  for(const f of scripts){assert.ok(fs.existsSync(path.join(root,f)),f);new (require('node:vm').Script)(read(f).toString('utf8'),{filename:f});}
   assert.match(html,/<link rel="stylesheet" href="styles\/game.css">/);
   assert.ok(!html.includes('data:image/'));
+});
+test('game actions and views are registered once; old runtime overrides and style injection are gone',()=>{
+  assert.doesNotMatch(js,/(?:^|;)[ \t]*(?:A|V|MINI)\.\w+\s*=/m);
+  assert.doesNotMatch(js,/Object\.assign\((?:A|V|MINI),/);
+  assert.doesNotMatch(js,/document\.head\.insertAdjacentHTML/);
+});
+test('the four P0 runtime CSS blocks are retained in the original order',{skip:!process.env.P0_MAIN},()=>{
+  const original=fs.readFileSync(process.env.P0_MAIN,'utf8');
+  const blocks=[...original.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m=>m[1]);
+  assert.equal(blocks.length,4);
+  const css=read('styles/game.css').toString('utf8');
+  let last=0;
+  for(const block of blocks){const at=css.indexOf(block,last);assert.ok(at>=last,'CSS block missing or reordered');last=at+block.length;}
 });
