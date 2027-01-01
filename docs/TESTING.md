@@ -1,0 +1,6 @@
+# Regression checks
+Run `node --test tests/*.test.cjs` locally. Tests use synthetic saves and a VM with inert DOM; they are not a replacement for live browser testing. Baseline integrity digests use commit f230717.
+
+Manual before merge: export a real save from the current origin; test the candidate in a separate browser profile or origin; import it and verify story, realm, Qi, jade, fatigue/age, gear, achievement tiers, pets, quests, island, appearance, cooldowns and Nirvana. Reload/export/reimport. Test invalid import, Admin restore, offline return, a tribulation, a fight and golden-finger unlock, then open both tools. Test Android pointer controls at phone size and desktop. Confirm no clips, missing image requests or console errors. Verify file:// and hosted subpath. No real-person save is committed. A failed gate means do not merge. Rollback by returning to the baseline/main version and restoring your exported pre-change save if necessary.
+
+If storage is unavailable or corrupt, the candidate prevents automatic overwrite and shows a warning. A recovery snapshot remains in localStorage for the same origin. On quota failure, free browser space only after exporting or use a separate origin/profile. Keep Admin mode development-only.
