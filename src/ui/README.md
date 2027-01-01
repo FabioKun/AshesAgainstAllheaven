@@ -1,3 +1,3 @@
-# Reserved for P1
+# Ui
 
-No game code is moved here until override consolidation and the relevant split are approved. Current implementation: ../main.js.
+interface.js owns the UI, views.js defines each screen once, phoenix.js owns artwork rendering and the asset manifest. Assets remain separate; preserve stable IDs.

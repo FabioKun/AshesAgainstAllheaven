@@ -1,3 +1,3 @@
-# Reserved for P1
+# Systems
 
-No game code is moved here until override consolidation and the relevant split are approved. Current implementation: ../main.js.
+Cultivation, combat, activities, items and social gameplay. Edit named functions rather than adding overrides. Keep catalog order, save IDs and gameplay values stable.

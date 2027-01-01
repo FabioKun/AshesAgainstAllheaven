@@ -5,7 +5,8 @@ const path=require('node:path');
 const vm=require('node:vm');
 const SaveStore=require('../src/core/save.js');
 const root=path.join(__dirname,'..');
-const main=fs.readFileSync(path.join(root,'src/main.js'),'utf8');
+const scripts=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1]);
+const main=scripts.filter(f=>f!=='src/core/save.js').map(f=>fs.readFileSync(path.join(root,f),'utf8'));
 const codec=fs.readFileSync(path.join(root,'src/core/save.js'),'utf8');
 const KEY='phoenix-ash-v1', now=1700000000000;
 function storage(initial={}) {
@@ -31,7 +32,7 @@ function game(store=storage(),source=main,old=false) {
     setInterval:()=>1,clearInterval(){},setTimeout:()=>1,requestAnimationFrame:()=>1,
     addEventListener:(k,fn)=>listeners[k]=fn,atob,btoa,performance:{now:()=>0}});
   if(!old)vm.runInContext(codec,c);
-  vm.runInContext(source,c);
+  for(const script of Array.isArray(source)?source:[source])vm.runInContext(script,c);
   return {run:code=>vm.runInContext(code,c),el,store,state:()=>JSON.parse(vm.runInContext('JSON.stringify(S)',c))};
 }
 const fixture=()=>{const g=game();const s=g.state();return {...s,ch:{name:'Legacy Ember',g:'Female',o:2,root:1,body:0,el:0,look:{p:1,c:1,t:2,e:0,a:0}},intro:1,done:7,r:13,bl:2,j:4000,q:100,
@@ -100,4 +101,38 @@ test('baseline parity for legacy state: formulas and gathering', {skip:!process.
   old.run('cycle("hunt",true)');next.run('cycle("hunt",true)');
   const sample='JSON.stringify({j:S.j,mats:S.mats,n:S.n,tech:S.tech,gear:S.gear,eq:S.eq})';
   assert.equal(next.run(sample),old.run(sample));
+});
+
+const p0Main=process.env.P0_MAIN&&fs.readFileSync(process.env.P0_MAIN,'utf8');
+test('P1 matches P0 across stable IDs, screens, artwork, formulas and gameplay actions',{skip:!p0Main},()=>{
+  const base=fixture();
+  const normalized=SaveStore.normalize(base,game().run('fresh()'),game().run('saveCatalog()'));
+  const pair=(state=normalized)=>[
+    game(storage({[KEY]:JSON.stringify(state)}),p0Main),
+    game(storage({[KEY]:JSON.stringify(state)}))
+  ];
+  const observe=g=>({state:g.state(),modal:g.el('modal').innerHTML,modalDisplay:g.el('modal').style.display,main:g.el('main').innerHTML,
+    art:g.el('art').innerHTML,nav:g.el('nav').innerHTML,fan:g.el('fan').innerHTML,primary:g.store.getItem(KEY)});
+  function same(a,b,step){assert.deepEqual(observe(b),observe(a),step)}
+  function doBoth(a,b,step){a.run(step);b.run(step);same(a,b,step)}
+  for(const realm of [0,6,13,22,32]){
+    const [a,b]=pair({...normalized,r:realm,bl:Math.min(4,Math.floor(realm/6)),done:10,age:40,sect:2,contrib:401,
+      finger:1,thirteen:1,sky:2,mates:{0:3,2:3},ql:{gu:3},fav:'gu',pills:{qi:3,ward:5,treat:3},
+      mats:{core:10,branch:20,grass:30,koi:20},aff:{gu:30,wang:20,fat:10,xu:30,s20:15,s21:20}});
+    same(a,b,'boot realm '+realm);
+    const catalog='JSON.stringify({actions:Object.keys(A),views:Object.keys(V),mini:Object.keys(MINI),NAMES,TRIB,BL,MAT,ACT,PILL,PET,GF,TAL,NPC,STORY,ROOT,BODY,EL,ORIGIN,RELIC,SECRET,SECT,PLUME,ACC,LOOK,NEED,TECH,FEAT,TIER,BOOK,TALE,EVENTS,SETS,GEAR,SLOT,GRADE,RAR,SUB,FINGER,LINE,MATE,REQ,UNLOCK,ICO,IMG,PIC,SCENE})';
+    assert.equal(b.run(catalog),a.run(catalog),'catalog indices and text '+realm);
+    const formulas='JSON.stringify({bonus:["qi","jade","ward","speed","atk","crit","yield","life","poison"].map(bonus),rate:rate(),cost:cost(),ward:ward(),jmul:jmul(),st:st(),slots:slots(),dur:dur("hunt"),art:bird(dl(),S.bl,S.r)})';
+    assert.equal(b.run(formulas),a.run(formulas),'formulas and art '+realm);
+    for(const tab of ['cult','act','npc','pet','lore','fate','info','stats','tech','inv','feats','story','gear','people','isle','board'])doBoth(a,b,'tab='+JSON.stringify(tab)+';render()');
+    for(const step of ['A.med()','A.ref("qi")','A.useqi()','cycle("hunt",true)','cycle("fish",true)','A.p1()','A.gift("gu")','A.learn("buffet")','A.unlearn("buffet")','A.blood()','A.wander()','A.item("qi")','A.all()','A.restore()'])doBoth(a,b,step);
+  }
+  {
+    const [a,b]=pair({...normalized,r:0,done:1,intro:0,sect:null,finger:null,bl:0,q:1000});
+    for(const step of ['intro()','A.m(0)','A.m(0)','A.m(1)','A.m(0)','play(2)','A.m(1)','A.m(0)','A.m(1)','A.m(0)','play(3)','A.m(2)','A.m(0)','play(4)','A.m(0)','A.m(0)','A.m(0)','A.m(0)','A.m(0)'])doBoth(a,b,step);
+  }
+  {
+    const [a,b]=pair({...normalized,r:1,q:1000,sect:null,done:4,finger:0});
+    for(const step of ['A.brk()','A.brk()','A.zone(0)','A.wander()','isle();render()','A.quit()'])doBoth(a,b,step);
+  }
 });

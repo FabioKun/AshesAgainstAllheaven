@@ -1,3 +1,3 @@
-# Reserved for P1
+# Story
 
-No game code is moved here until override consolidation and the relevant split are approved. Current implementation: ../main.js.
+content.js contains original chapter text and choices; engine.js advances the story. Do not rewrite, paraphrase or alter story text. New story content needs owner approval.

@@ -20,7 +20,7 @@ const assets=Object.keys(require('./baseline-integrity.json').assets);
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   let browser;
   try{
-    browser=await chromium.launch({headless:true});
+    browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
     const targets=[pathToFileURL(path.join(root,'index.html')).href,`http://127.0.0.1:${server.address().port}/game/index.html`];
     for(const url of targets){
       const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
@@ -41,6 +41,31 @@ const assets=Object.keys(require('./baseline-integrity.json').assets);
       assert.equal(await page.evaluate(()=>S.ch.name),'Browser Smoke');
       await page.evaluate(()=>save());
       await page.reload();
+      assert.equal(await page.evaluate(()=>S.ch.name),'Browser Smoke');
+      // Exercise real DOM choices, a combat turn, the live tribulation canvas,
+      // and the Admin backup/restore flow in this isolated test context.
+      await page.evaluate(()=>play(2));
+      await page.getByRole('button',{name:'Roll around between the vulture’s legs',exact:true}).click();
+      await page.getByRole('button',{name:'Continue',exact:true}).click();
+      await page.getByRole('button',{name:'Roll toward the unknown',exact:true}).click();
+      await page.getByRole('button',{name:'Continue',exact:true}).click();
+      assert.equal(await page.evaluate(()=>S.done),2);
+      await page.getByRole('button',{name:'Continue',exact:true}).click();
+      await page.evaluate(()=>{A.all();fight('Smoke Beast',0,()=>modal('Victory','Test fight complete'));});
+      await page.getByRole('button',{name:'Talon Strike',exact:true}).click();
+      assert.equal(await page.locator('#modal h2').innerText(),'Victory');
+      await page.getByRole('button',{name:'Continue',exact:true}).click();
+      // Closing Victory allows the original Admin-unlocked Golden Finger
+      // to appear. Acknowledge it before continuing to another interaction.
+      await page.getByRole('heading',{name:'Your Golden Finger awakens',exact:true}).waitFor();
+      await page.getByRole('button',{name:'Continue',exact:true}).click();
+      await page.locator('#modal').waitFor({state:'hidden'});
+      await page.evaluate(()=>tribulation(3,hp=>{window.smokeTribulationHp=hp},.2));
+      await page.waitForFunction(()=>Number.isFinite(window.smokeTribulationHp));
+      assert.ok(await page.evaluate(()=>window.smokeTribulationHp>0));
+      await page.evaluate(()=>{A.restore();render()});
+      assert.equal(await page.evaluate(()=>S.done),2);
+      assert.equal(await page.evaluate(()=>!!S.admin),false);
       assert.equal(await page.evaluate(()=>S.ch.name),'Browser Smoke');
       await page.locator('[data-a="tab:lore"]').click();
       await page.locator('[data-a="exp"]').click();
