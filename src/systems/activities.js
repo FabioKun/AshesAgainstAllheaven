@@ -60,16 +60,25 @@ save();render();if(msg)modal('Tile claimed',`<p>${msg}</p>`)}
 
 function isle(){if(S.isl)return S.isl;const t=Array.from({length:54},()=>{const r=R();return r<.18?1:r<.38?2:r<.45?3:r<.52?4:r<.62?5:r<.68?8:r<.74?7:0});for(let i=2;i<54;i+=6)if(t[i]==5||t[i]==3)t[i]=0;t[50]=0;t[43]=7;t[2]=6;if(!S.unbind&&R()<.4)t[6+(R()*30|0)*1]=9;return S.isl={n:(S.isles||0)+1,t,c:{50:1},pos:50,moves:12,hp:1,keys:0}}
 
-const actionQuit=()=>{const I=isle();I.pos=50;I.moves=12;I.hp=1};
+function resetEntrance(){const I=isle();I.pos=50;I.moves=12;I.hp=1}
+function actionQuit(){
+  const atStart=isle().pos===50;
+  resetEntrance();
+  if(tab!=='isle')return;
+  render();
+  $('main').querySelector('[data-a="step:50"]')?.scrollIntoView?.({block:'center'});
+  modal(atStart?'At the entrance':'Back at the entrance','12 moves · Full Vitality. Your cleared tiles and keys are preserved.');
+}
 
 function claimIslandTile(i){const I=isle(),k=I.t[i],n=I.n,got=[];I.c[i]=1;I.pos=i;hopped=1;const jade=x=>{const v=x*n*jmul();S.j+=v;got.push(jf(v))},mat=(q,key)=>{const a=key||Object.keys(MAT)[R()*8|0];S.mats[a]=m(a)+q;got.push(MAT[a]+' ×'+q)},seals=q=>{S.seals+=q;got.push(q+' Seals')};
-if(k==0){jade(30);if(R()<.5)mat(2)}if(k==1){jade(200);mat(5);mat(3);seals(1+(R()*3|0));if(R()<.3)mat(1,'bag');if(R()<.15){S.pills.ward++;got.push('Warding Pill')}}if(k==2){jade(120);mat(2,'core');if(R()<.4)mat(1,'rcore');I.moves+=4;got.push('+4 moves')}if(k==4){jade(350);if(R()<.3){S.crystals++;got.push('1 Crystal')}}if(k==7){I.keys++;got.push('A cage key')}if(k==8){I.hp=1;I.moves+=2;got.push('Full Vitality, +2 moves')}if(k==9){S.unbind=1;got.push('<b>Soul-Unbinding Talon</b>: you can open any cage')}
+if(k==0){save();render();hopped=0;return}
+if(k==1){jade(200);mat(5);mat(3);seals(1+(R()*3|0));if(R()<.3)mat(1,'bag');if(R()<.15){S.pills.ward++;got.push('Warding Pill')}}if(k==2){jade(120);mat(2,'core');if(R()<.4)mat(1,'rcore');I.moves+=4;got.push('+4 moves')}if(k==4){jade(350);if(R()<.3){S.crystals++;got.push('1 Crystal')}}if(k==7){I.keys++;got.push('A cage key')}if(k==8){I.hp=1;I.moves+=2;got.push('Full Vitality, +2 moves')}if(k==9){S.unbind=1;got.push('<b>Soul-Unbinding Talon</b>: you can open any cage')}
 if(k==3){if(!S.unbind)I.keys--;S.freed=(S.freed||0)+1;got.push('A spirit is freed');jade(300);seals(5);S.crystals+=2;got.push('2 Crystals');const pt=S.freed%3==0&&Object.keys(PET).find(x=>!S.pets[x]);if(pt){save();render();return addPet(pt)}}
 if(k==6){seals(25);mat(2,'hcore');mat(3,'bag');jade(2000);S.crystals+=8;got.push('8 Crystals');if(S.pillNew){S.pillNew=0;got.push('<b>Dragon Marrow Pill</b>: your fierce, fast victory forced it from the dragon. Cultivate at Qi Condensation 12 to use it.')}S.isles=n;S.isl=null;temperSkills()}
 save();render();hopped=0;modal(k==6?'The dragon falls':'Claimed',`<p>${got.join('<br>')}</p>`)}
 
 const actionStep=i=>{i=+i;const I=isle(),k=I.t[i];if(!adj(i,I.pos))return;if(I.c[i]){I.pos=i;hopped=1;render();hopped=0;return}if(k==5)return float('Solid rock');if(k==3&&!S.unbind&&!I.keys)return float('Needs a key');
-if(I.moves<1){A.quit();return modal('Out of breath','<p>No moves left. You glide back to the entrance. Claimed tiles remain.</p>')}I.moves--;
+if(I.moves<1){resetEntrance();return modal('Out of breath','<p>No moves left. You glide back to the entrance. Claimed tiles remain.</p>')}I.moves--;
 if(k==2)brawl('Island Fiend',['👹','🐍','🦂','🐺'][R()*4|0],false,()=>claim2(i));else if(k==6)scene('The Island Dragon',[['🌫️','The mist at the summit stops moving.'],['👁️','An eye opens. It is larger than your whole nest.'],['🐉','“Little bird. Ten thousand years, and they send me a snack?”'],['🐦‍🔥','Your feathers catch fire. You do not look away.']],()=>brawl('Island Dragon','🐉',true,()=>scene('Victory',[['💥','Flame pours down its throat. The mountain splits.'],['🐉','“...Not a snack.”']],()=>claim2(i))));else claim2(i)};
 
 const finish=(a,s)=>{baseMinigameReward(a,s);const L=stg(),got=[];S.streak=s>=4?(S.streak||0)+1:0;if(s>=3){const q=s*(L-1);if(q){S.mats[ACT[a][1]]=m(ACT[a][1])+q;got.push(`+${q} ${MAT[ACT[a][1]]}`)}if(L>=3&&s>=4){some('rcore');got.push('Earth-Grade Core')}if(s==5){S.seals+=L;got.push(`+${L} Seals`)}if(S.streak&&S.streak%3==0){some('bag');S.crystals+=2;got.push('Streak: Bag of Holding, +2 Crystals')}}if(got.length)$('modal').querySelector('h2').insertAdjacentHTML('afterend',`<p>Stage ${L} bonus: ${got.join(', ')}</p>`);save()};

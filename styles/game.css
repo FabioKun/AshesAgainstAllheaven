@@ -62,4 +62,22 @@ nav{background:#173a31;border-top:3px solid #c9a24a}nav button{background:none;c
 .gear-icon--detail{width:112px;height:112px}
 .gear-icon--inline{display:inline-block;width:36px;height:36px;vertical-align:middle;margin:2px 6px 2px 0}
 
-.island-sprite{display:block;margin:auto;pointer-events:none;filter:drop-shadow(0 0 1px #fff9) drop-shadow(0 1px 1px #181507)}
+
+.island-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:#282722;border:3px solid #554731;border-radius:6px;overflow:hidden}
+.island-grid button{margin:0;padding:0;border:none;border-radius:2px;box-shadow:none;background:#55594f url('../assets/island/tiles/tile_00.webp') center/142% 142%;aspect-ratio:1;min-width:0;display:grid;place-items:center;isolation:isolate}
+.island-grid button::before{content:"";position:absolute;inset:0;background:#191c1bb0;z-index:-1}
+.island-grid button:has(.island-sprite[src$="00.webp"])::before{background:#27292655}
+.island-grid .island-sprite{width:109%;height:109%;position:absolute;object-fit:contain;filter:drop-shadow(0 0 1px #fffd) drop-shadow(0 2px 2px #151207);pointer-events:none}
+.island-grid .island-sprite[src$="00.webp"]{opacity:0}
+.island-grid button::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 4px #0008}
+.island-grid .reachable::after{box-shadow:inset 0 0 0 3px #ffd670}
+.island-grid .cleared::before{background:#103b32b8}
+.island-grid .here::before{background:#14735ecc}
+.island-grid .here svg{width:94%;height:94%;position:absolute}
+.island-grid .boss::before{background:#711721}
+.island-grid .boss::after{box-shadow:inset 0 0 0 2px #ff6853}
+.island-grid b{position:absolute;bottom:0;width:100%;background:#063a32;color:white;font:700 10px/13px sans-serif;letter-spacing:1px}
+.island-grid .boss b{background:#990f21;color:#ffefaf}
+.island-grid .boss img{top:-12%}
+.island-controls{display:flex;align-items:center;justify-content:space-between;gap:4px;position:sticky;bottom:0;background:var(--c);padding:4px;z-index:2;font-size:14px}
+.island-controls button{min-height:44px;flex-shrink:0}

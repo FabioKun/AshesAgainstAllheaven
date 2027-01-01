@@ -76,19 +76,24 @@ const assets=[...equipmentIds.map(id=>'assets/equipment/gear_'+id+'.webp'),...st
       await page.getByRole('button',{name:'Unequip',exact:true}).waitFor();
       await page.reload();
       assert.equal(await page.evaluate(()=>Object.values(S.eq).includes(S.gear[0].id)),true);
-      // Isolated grid with all tile IDs. Restore state before continuing.
+      // Isolated grid with all tile IDs. Disposable browser profile.
       await page.evaluate(()=>{
-        const old=S.isl;
+        tab='isle';
         S.isl={...isle(),t:Array.from({length:54},(_,i)=>i%10),c:{50:1},pos:50};
         document.getElementById('main').innerHTML=viewIsle();
-        S.isl=old;
+
       });
       const tiles=await page.locator('#main .island-sprite').evaluateAll(imgs=>Promise.all(imgs.map(async img=>{
         await img.decode();
-        return [img.getAttribute('src'),img.width,img.height,img.naturalWidth,img.naturalHeight];
+        return [img.getAttribute('src'),img.width>0,img.height>0,img.naturalWidth,img.naturalHeight];
       })));
       assert.equal(tiles.length,53);
-      for(let i=0;i<10;i++)assert.deepEqual(tiles[i],['assets/island/tiles/tile_0'+i+'.webp',36,36,256,256]);
+      for(let i=0;i<10;i++)assert.deepEqual(tiles[i],['assets/island/tiles/tile_0'+i+'.webp',true,true,256,256]);
+      await page.locator('.island-grid .boss b').first().waitFor();
+      await page.evaluate(()=>{S.isl.pos=44;S.isl.moves=3;S.isl.hp=.4});
+      await page.locator('[data-a="quit"]').click();
+      await page.getByText('Back at the entrance',{exact:true}).waitFor();
+      assert.deepEqual(await page.evaluate(()=>[S.isl.pos,S.isl.moves,S.isl.hp]),[50,12,1]);
       await page.reload();
       // Verify all live hunt sprites decode and use canvas drawing instead of emoji.
       assert.equal(await page.evaluate(async()=>{loadHuntImages();await Promise.all(Object.values(huntImages).map(i=>i.decode()));let draws=0;const ctx={drawImage(){draws++},fillText(){throw Error('Missing hunt sprite')}};for(const s of [...GAME,...BIG.map(b=>[b[0],'fly',2.4,'hcore',76])])drawHuntBeast(ctx,{s,x:150,y:100});return draws}),10);

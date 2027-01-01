@@ -1,3 +1,7 @@
+# Sealed Island playtest corrections
+
+Full stone tiles, explicit boss and start markers, return confirmation and a sticky return control. Empty paths cost one move on discovery and yield nothing. Keep claimed tiles and keys. No save schema changes.
+
 # P6 — Sealed Island artwork
 
 Development branch art/p6-island based on d12f91e. Ten sprites replace the map symbols only. Tile IDs, movement, rewards, combat, phoenix-ash-v1 and story stay unchanged. Archive CRC, alpha, dimensions and resized master agreement verified. Reviewed at 36 px on both tile colours. Check the key and fiend on physical phones. Regression tests cover grid state and browser decoding. P7 remains paused.
