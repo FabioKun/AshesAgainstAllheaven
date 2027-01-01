@@ -37,7 +37,23 @@ function islandSprite(k){
   return `<img class="island-sprite" src="assets/island/tiles/tile_0${k}.webp" width="36" height="36" alt="${islandLabels[k]}" title="${islandLabels[k]}" draggable="false">`;
 }
 
-const viewIsle=()=>{const I=isle();return`<h2>Sealed Island ${I.n}</h2><p>Moves <b>${I.moves}</b> · Vitality ${Math.round(I.hp*100)}% · Keys ${I.keys}${S.unbind?' · Soul-Unbinding learned':''}</p><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:3px">${I.t.map((k,i)=>`<button data-a="step:${i}" style="margin:0;padding:0;height:42px;font-size:20px;background:${I.c[i]?'#27705a':adj(i,I.pos)?'#b9822b':'#4a4f4c'}">${i==I.pos?`<svg class="${hopped?'hop':''}" viewBox="-90 -80 180 190" width="38" height="38">${bird(dl(),S.bl,0)}</svg>`:I.c[i]?'':islandSprite(k)}</button>`).join('')}</div>${S.r<=11&&!S.door&&!S.pill?'<small><b>Rumour:</b> a dragon felled swiftly, by a bird still mostly unhurt, gives up its marrow. (9 turns, half Vitality.)</small>':''}<small>Tap a tile next to your phoenix. New tiles cost a move, and each battle won gives 4 more. Cages need a key or a hidden art.</small>${btn('quit','Return to the entrance')}`};
+function islandTile(I,k,i){
+  const here=i===I.pos,claimed=I.c[i],boss=k===6&&!claimed,entrance=i===50;
+  const label=entrance?'Entrance':claimed?'Cleared':islandLabels[k];
+  const state=here?'here':claimed?'cleared':k!==5&&adj(i,I.pos)?'reachable':'';
+  const marker=here?`<svg class="${hopped?'hop':''}" viewBox="-90 -80 180 190" width="38" height="38">${bird(dl(),S.bl,0)}</svg>`:claimed?'':islandSprite(k);
+  return `<button data-a="step:${i}" class="${state}${boss?' boss':''}" aria-label="${here?'Phoenix · ':''}${boss?'Boss · ':''}${label}">${marker}${boss?'<b>BOSS</b>':entrance&&!here?'<b>START</b>':''}</button>`;
+}
+
+const viewIsle=()=>{
+  const I=isle();
+  return `<h2>Sealed Island ${I.n}</h2>
+  <p>Moves <b>${I.moves}</b> · Vitality ${Math.round(I.hp*100)}% · Keys ${I.keys}${S.unbind?' · Soul-Unbinding learned':''}</p>
+  <div class="island-grid">${I.t.map((k,i)=>islandTile(I,k,i)).join('')}</div>
+  <div class="island-controls"><span>↑ Island Dragon · top row</span>${btn('quit','Return to entrance')}</div>
+  ${S.r<=11&&!S.door&&!S.pill?'<small><b>Rumour:</b> a dragon felled swiftly, by a bird still mostly unhurt, gives up its marrow. (9 turns, half Vitality.)</small>':''}<small>Move to a neighbouring tile. New tiles cost one move. Empty paths give no loot. Defeat a fiend for four moves. Cages need a key or a hidden art.</small>`;
+};
+
 
 const viewInv=()=>{const own=Object.keys(ICO).filter(k=>qty(k)>0);return'<h2>Bag</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">'+Array.from({length:Math.max(25,Math.ceil(own.length/5)*5)},(_,i)=>{const k=own[i];return k?`<button data-a="item:${k}" aria-label="${iname(k)}" style="margin:0;padding:0;height:66px;font-size:28px;background:var(--c);color:var(--i);border:2px solid #8886">${itemIcon(k)}<span style="position:absolute;right:3px;bottom:1px;font-size:13px">${fmt(qty(k))}</span></button>`:'<div style="height:66px;border:2px dashed #8885"></div>'}).join('')+'</div>'};
 

@@ -53,3 +53,4 @@ Export PNG masters at 1024 × 1024, runtime lossless 256 × 256 WebP with meanin
 
 ## P6 — Sealed Island
 Ten original 256 × 256 transparent lossless WebPs under assets/island/tiles/, tile_00.webp through tile_09.webp. In tile ID order they depict a stone path, chest, fiend, cage, crystals, rock, dragon, key, hot spring and scroll. PNG masters remain in ashes_p6_sealed_island_tiles.zip. Use 36 px sprites with light and dark CSS edging on grey and ochre. Keep claimed spaces clear and the phoenix above its current tile. Hashes live in tests/island-art-integrity.json.
+Playtest update — the open path slab now fills each cell. Objects scale with the board. The dragon has a red BOSS marker.

@@ -138,6 +138,12 @@ test('Current game matches P0 across stable IDs, screens, formulas and gameplay 
     const strip=s=>{if(s?.viewed?.cult)s.viewed.cult=s.viewed.cult.filter(k=>!/^ch\d+$/.test(k));return s};
     strip(prev.state);strip(next.state);if(prev.primary&&next.primary){prev.primary=JSON.stringify(strip(JSON.parse(prev.primary)));next.primary=JSON.stringify(strip(JSON.parse(next.primary)))}
     prev.fan=prev.fan.replace(/<p>Something has changed in your story\.<\/p><button id="fgo"[^>]*>[^<]*<\/button><br>/g,'').replace('<button id="fx">Later</button>','<button id="fx">Continue</button>');
+    if(a.run('tab')==='isle'){
+      // Compare all original movement targets. Board presentation has its own tests.
+      const actions=html=>html.match(/data-a="(?:step:\d+|quit)"/g);
+      assert.deepEqual(actions(next.main),actions(prev.main));
+      next.main=prev.main=undefined;
+    }
     assert.deepEqual(next,prev,step)}
   function doBoth(a,b,step){a.run(step);b.run(step);same(a,b,step)}
   for(const realm of [0,6,13,22,32]){
@@ -467,4 +473,22 @@ test('Sealed Island sprites retain all tile IDs, claimed spaces and phoenix posi
   assert.match(html,/data-a="step:11"[^>]*><\/button>/);
   assert.match(html,/data-a="step:50"[^>]*><svg/);
   assert.deepEqual(g.state(),before);
+});
+
+test('empty paths award nothing and entrance restores the run without clearing discoveries',()=>{
+  const g=game();
+  g.run('tab="isle";const area=isle();area.keys=2;area.hp=.4;area.t[44]=0;area.t[2]=6');
+  const before=g.state();
+  g.run('A.step(44)');
+  const after=g.state();
+  assert.equal(after.isl.moves,11);
+  assert.equal(after.isl.pos,44);
+  for(const key of ['j','mats','seals','crystals','gear','pills'])assert.deepEqual(after[key],before[key]);
+  assert.match(g.run('viewIsle()'),/Boss · Island Dragon/);
+  g.run('A.quit()');
+  assert.match(g.el('modal').innerHTML,/Back at the entrance/);
+  const a=g.state().isl;
+  assert.deepEqual([a.pos,a.hp,a.moves,a.keys,a.c[44]],[50,1,12,2,1]);
+  g.run('A.step(44)');
+  assert.equal(g.state().isl.moves,12);
 });
