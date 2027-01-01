@@ -5,7 +5,7 @@ A free, mobile-first idle xianxia RPG starring a phoenix. Open `index.html` in a
 ## Layout (P1 cleanup)
 - `index.html`: entry page; loads classic scripts in explicit order.
 - `src/core/`: player state, saving, shared catalogs and action registry.
-- `src/systems/`: cultivation, combat, activities, items and social systems.
+- `src/systems/`: cultivation, combat, skills, activities, items and social systems.
 - `src/story/content.js`: original chapter text and choices; `engine.js` runs them.
 - `src/ui/`: screen views, interface and phoenix/portrait artwork renderer.
 - `src/main.js`: starts the game and runs its clock.
@@ -25,6 +25,9 @@ A free, mobile-first idle xianxia RPG starring a phoenix. Open `index.html` in a
 Read this file first, then [AGENTS.md](AGENTS.md), the role file, and [docs/HANDOFF.md](docs/HANDOFF.md). Work only on assigned branches. P0 and P1 cleanup were approved; new features and merging to main still need the owner's explicit approval. **Do not modify the owner's story text or change save IDs.** Do not print image bytes or full files when targeted excerpts suffice.
 
 `S` is player state, `A` is the action registry (`data-a="name:arg"`), `V` is the screen registry. Each action and view is registered once. Edit its named implementation; do not add a late override. Keep the existing classic-script loading order and avoid new runtime dependencies.
+
+## Sprint 2 skills
+The Arts screen separates learned techniques from equipped slots. Buy the six starting techniques once or earn them through Imprint. Finish Wild Hunt rounds, absorb graded cores in the Bag or feed materials to a specific art. Win fights to gain mastery. Select a Rank 5 technique before winning a breakthrough tribulation or defeating the Island Dragon. See [the handoff](docs/HANDOFF.md) for the tuning rules.
 
 ## Storage
 Game and editor keys remain `phoenix-ash-v1`, `phoenix-ash-v1-before-admin`, `phoenix-canvas-3`, `phoenix-sidequests`. Export/import uses the same legacy Base64/URI-encoded JSON format. Every successful primary checkpoint is mirrored to `phoenix-ash-v1-bak`; a validated shadow can recover a missing or invalid primary (corrupt bytes are retained under `-before-recovery`). A valid primary always takes priority. Important actions save immediately, hidden/frozen tabs flush pending changes, and the HUD shows the last successful save. Additional recovery snapshots append `-pre-migration`, `-before-import`, `-before-reset`, or `-before-restore` to the game key; they hold the exact previous raw primary entry. They are local to the same browser origin, not cloud backups. Export your save before changing origin or replacing local files. Invalid state blocks autosave rather than overwriting the old primary entry. Import a valid export or use the explicitly confirmed reset to recover. Storage access and quota failures are reported.

@@ -92,7 +92,7 @@ test('offline progress is checkpointed immediately',()=>{
 test('baseline parity for legacy state: formulas and gathering', {skip:!process.env.BASELINE_HTML},()=>{
   const html=fs.readFileSync(process.env.BASELINE_HTML,'utf8');
   const source=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
-  const initial=fixture(),tmp=game();
+  const initial={...fixture(),passives:[]},tmp=game();
   const normalized=SaveStore.normalize(initial,tmp.run('fresh()'),tmp.run('saveCatalog()'));
   const raw=JSON.stringify(normalized);
   const old=game(storage({[KEY]:raw}),source,true),next=game(storage({[KEY]:raw}));
@@ -104,8 +104,9 @@ test('baseline parity for legacy state: formulas and gathering', {skip:!process.
 });
 
 const p0Main=process.env.P0_MAIN&&fs.readFileSync(process.env.P0_MAIN,'utf8');
-test('Current game matches P0 across stable IDs, screens, formulas and gameplay actions (except approved art, chapter notifications and combat card relocation, pet art and story illustrations)',{skip:!p0Main},()=>{
-  const base=fixture();
+test('Current game matches P0 across stable IDs, screens, formulas and gameplay actions (except approved art, chapter notifications and combat card relocation, pet art, story illustrations and the new Arts system)',{skip:!p0Main},()=>{
+  // Compare the unchanged game with optional combat bonuses inactive.
+  const base=JSON.parse(game().run('JSON.stringify(normalizeSkills('+JSON.stringify({...fixture(),skillsVersion:null,passives:[]})+'))'));
   const normalized=SaveStore.normalize(base,game().run('fresh()'),game().run('saveCatalog()'));
   const pair=(state=normalized)=>[
     game(storage({[KEY]:JSON.stringify(state)}),p0Main),
@@ -142,12 +143,12 @@ test('Current game matches P0 across stable IDs, screens, formulas and gameplay 
       finger:1,thirteen:1,sky:2,mates:{0:3,2:3},ql:{gu:3},fav:'gu',pills:{qi:3,ward:5,treat:3},
       mats:{core:10,branch:20,grass:30,koi:20},aff:{gu:30,wang:20,fat:10,xu:30,s20:15,s21:20}});
     same(a,b,'boot realm '+realm);
-    const catalog='JSON.stringify({actions:Object.keys(A),views:Object.keys(V),mini:Object.keys(MINI),NAMES,TRIB,BL,MAT,ACT,PILL,PET,GF,TAL,NPC,STORY,ROOT,BODY,EL,ORIGIN,RELIC,SECRET,SECT,PLUME,ACC,LOOK,NEED,TECH,FEAT,TIER,BOOK,TALE,EVENTS,SETS,GEAR,SLOT,GRADE,RAR,SUB,FINGER,LINE,MATE,REQ,UNLOCK,ICO:Object.keys(ICO),IMG,PIC,SCENE})';
+    const catalog='JSON.stringify({actions:Object.keys(A).filter(k=>!["passive","imprint","evolve"].includes(k)),views:Object.keys(V),mini:Object.keys(MINI),NAMES,TRIB,BL,MAT,ACT,PILL,PET,GF,TAL,NPC,STORY,ROOT,BODY,EL,ORIGIN,RELIC,SECRET,SECT,PLUME,ACC,LOOK,NEED,TECH,FEAT,TIER,BOOK,TALE,EVENTS,SETS,GEAR,SLOT,GRADE,RAR,SUB,FINGER,LINE,MATE,REQ,UNLOCK,ICO:Object.keys(ICO),IMG,PIC,SCENE})';
     assert.equal(b.run(catalog),a.run(catalog),'catalog indices and text '+realm);
     const formulas='JSON.stringify({bonus:["qi","jade","ward","speed","atk","crit","yield","life","poison"].map(bonus),rate:rate(),cost:cost(),ward:ward(),jmul:jmul(),st:st(),slots:slots(),dur:dur("hunt"),art:bird(dl(),S.bl,S.r)})';
     assert.equal(b.run(formulas),a.run(formulas),'formulas and art '+realm);
-    for(const tab of ['cult','act','npc','pet','lore','fate','info','stats','tech','inv','feats','story','gear','people','isle','board'])doBoth(a,b,'tab='+JSON.stringify(tab)+';render()');
-    for(const step of ['A.med()','A.ref("qi")','A.useqi()','cycle("hunt",true)','cycle("fish",true)','A.p1()','A.gift("gu")','A.learn("buffet")','A.unlearn("buffet")','A.blood()','A.wander()','A.item("qi")','A.all()','A.restore()'])doBoth(a,b,step);
+    for(const tab of ['cult','act','npc','pet','lore','fate','info','stats','inv','feats','story','gear','people','isle','board'])doBoth(a,b,'tab='+JSON.stringify(tab)+';render()');
+    for(const step of ['A.med()','A.ref("qi")','A.useqi()','cycle("hunt",true)','cycle("fish",true)','A.p1()','A.gift("gu")','A.learn("buffet")','A.blood()','A.wander()','A.item("qi")','A.all()','A.restore()'])doBoth(a,b,step);
   }
   {
     const [a,b]=pair({...normalized,r:0,done:1,intro:0,sect:null,finger:null,bl:0,q:1000});
@@ -275,4 +276,128 @@ test('cinematic chapter art uses actual route nodes, preserves story text and st
  assert.equal(g.state().seals,before.seals);
  assert.equal(g.state().crystals,before.crystals);
  assert.deepEqual(Object.keys(g.state()).sort(),Object.keys(before).sort());
+});
+
+test('legacy ownership migrates once, with no replay of rewards or empty passive slots',()=>{
+  const s=fixture();
+  for(const key of ['skillsVersion','learned','skillXp','skillEvo','imprint','passives'])delete s[key];
+  s.tech=['dive','buffet','art1','mend','chirp'];s.got2={1:1,9:1};s.r=1;s.bl=1;
+  const g=game(storage({[KEY]:JSON.stringify(s)}));
+  assert.deepEqual(g.state().tech,s.tech.slice(0,3));
+  assert.equal(g.state().imprint.art9,40);
+  assert.equal(g.state().learned.chirp,'Legacy');
+  assert.equal(g.state().passives.length,2);
+  assert.equal(g.state().seals,s.seals);
+  assert.equal(g.run('fresh().skillsVersion'),undefined);
+  g.run('S.got2[15]=1;S.passives=[];save()');
+  const next=game(g.store);
+  assert.deepEqual(next.state().passives,[]);
+  assert.equal(next.state().learned.art15,undefined);
+  assert.deepEqual(next.state().tech,g.state().tech);
+});
+test('purchases persist, no refunds or repeated fees, rebirth enforces slots',()=>{
+  const g=game();
+  g.run('S.j=500;A.learn("buffet");A.unlearn("buffet")');
+  assert.equal(g.state().j,0);
+  g.run('A.learn("buffet");A.learn("art31");S.r=22');
+  assert.deepEqual(g.state().tech,['buffet']);
+  assert.equal(g.run('slots()'),4);
+  g.run('S.r=28;for(const k of ["mend","dive","chirp","shroud"])learnSkill(k,"Imprint");S.skillXp.mend=90;A.nirv();A.m(0)');
+  assert.deepEqual(g.state().tech,['buffet','mend','dive']);
+  assert.equal(g.state().learned.shroud,'Imprint');
+  assert.equal(g.state().skillXp.mend,90);
+  assert.match(g.run('viewTech()'),/Rank 3/);
+});
+test('hunter commits once, with real species, catalysts and realm gates',()=>{
+  const g=game();
+  g.run('const h=huntImprints();h.kill("storm_dragon",true);h.kill("bird",false)');
+  assert.deepEqual(g.state().imprint,{});
+  g.run('h.finish();h.finish();S.mats={core:10,rcore:2,hcore:1};S.q=cost();A.use("rcore")');
+  assert.equal(g.state().imprint.dive,20);
+  assert.equal(g.state().imprint.buffet,4);
+  assert.equal(g.state().mats.rcore,2);
+  g.run('S.q=0;A.use("rcore");S.q=0;A.use("hcore");for(let i=0;i<10;i++)A.imprint("buffet,core");A.imprint("dive,core")');
+  assert.equal(g.state().imprint.shroud,10);
+  assert.equal(g.state().imprint.dive,45);
+  assert.equal(g.state().mats.core,3);
+  assert.equal(g.state().learned.buffet,'Imprint');
+  g.run('addImprint("art9",40);refreshSkills()');
+  assert.equal(g.state().learned.art9,undefined);
+  g.run('S.got2={9:1,13:1};refreshSkills()');
+  assert.equal(g.state().learned.art9,'Imprint');
+  assert.equal(g.state().learned.art13,undefined);
+  g.run('S.bl=1;refreshSkills()');
+  assert.equal(g.state().learned.art13,'Bloodline');
+});
+test('Wild Hunt canvas kills count only on finishing a round',()=>{
+  const g=game();g.setRandom(.1);
+  g.run('let frame;tick_=(ms,f)=>frame=f;$("cv").getBoundingClientRect=()=>({left:0,top:0,width:300,height:260});MINI.hunt();const hit=()=>$("cv").onpointerdown({clientX:0,clientY:69});hit();hit()');
+  assert.equal(g.state().imprint.buffet,undefined);
+  g.run('for(let i=0;i<10;i++){hit();for(let j=0;j<31;j++)frame()}');
+  assert.equal(g.state().imprint.art9,40);
+  assert.equal(g.state().learned.buffet,'Imprint');
+});
+test('mastery limits, cooldown weighting, level floor and victory only',()=>{
+  const g=game();
+  g.run(`S.r=10;learnSkill('buffet','Jade');learnSkill('mend','Jade');
+    function train(level,won,island=false){
+      const b=skillEncounter(level,island);
+      for(let i=0;i<8;i++){
+        for(const k of ['buffet','mend']){const c=b.cast(k,TECH[k]);c.credit(2);c.credit(2)}
+        for(let j=0;j<4;j++)b.cast();
+      }
+      b.finish(won);b.finish(true);
+    }
+    train(6,true);train(7,false)`);
+  assert.equal(g.state().skillXp.buffet,0);
+  g.run('train(7,true)');
+  assert.deepEqual(g.state().skillXp,{buffet:10,mend:8});
+  g.run('train(0,true,true)');
+  assert.equal(g.state().skillXp.buffet,25);
+  g.run('S.skillXp.mend=450;S.skillEvo.mend=1');
+  assert.equal(g.run('skillEncounter(10).cast("mend",TECH.mend).heal.toFixed(3)'),'0.660');
+  assert.equal(g.run('skillEncounter(0,true).cast("mend",TECH.mend).heal.toFixed(3)'),'0.396');
+});
+test('normal combat Recover waits three turns, real cast earns XP on victory',()=>{
+  const g=game();g.setRandom(.5);
+  g.run('learnSkill("buffet","Jade");fight("Target",0,()=>{});acts[3][1]();acts[3][1]()');
+  assert.equal(g.run('FS.turns'),1);
+  g.run('acts[2][1]();acts[1][1]();acts[0][1]()');
+  assert.match(g.el('modal').innerHTML,/Recover \(\+25%\)/);
+  g.run('for(let i=0;i<5&&!S.n.wins;i++)acts[0][1]()');
+  assert.equal(g.state().skillXp.buffet,2);
+});
+test('island casts award perfect XP, dragon enrage and weaken each apply once',()=>{
+  const g=game();g.setRandom(.5);
+  g.run('learnSkill("dive","Jade");meter=(title,body,label,speed,cb)=>cb(2);let victories=0;brawl("Foe","",false,()=>victories++);acts[2][1]()');
+  assert.equal(g.run('victories'),1);
+  assert.equal(g.state().skillXp.dive,7.5);
+  g.run('const b=skillEncounter(0,true);b.cast("chirp",TECH.chirp);b.enrage();b.cast("art18",TECH.art18)');
+  assert.equal(g.run('b.enrage()'),false);
+  assert.equal(g.run('b.enemyPower()'),1.35*.75);
+  assert.equal(g.run('b.cast("screech",TECH.screech).stun'),true);
+  assert.equal(g.run('b.cast("art15",TECH.art15).stun'),false);
+  assert.equal(g.run('b.cast();b.cast();b.cast("art30",TECH.art30).stun'),true);
+});
+test('only the selected mastered technique evolves per qualifying event',()=>{
+  const g=game();
+  g.run('S.r=25;S.got2={25:1};learnSkill("buffet","Jade");learnSkill("mend","Jade");S.skillXp={buffet:450,mend:450};A.evolve("buffet");A.evolve("mend");refreshSkills()');
+  assert.deepEqual(g.state().skillEvo,{});
+  assert.equal(g.state().learned.art25,undefined);
+  g.run('isle();claimIslandTile(2)');
+  assert.deepEqual(g.state().skillEvo,{mend:1});
+  assert.equal(g.state().learned.art25,'Tempering');
+  assert.equal(g.state().evolveNext,undefined);
+  g.run('S.r=2;S.q=cost();A.evolve("buffet");tribulation=(r,cb)=>cb(0);attemptBreakthrough()');
+  assert.equal(g.state().skillEvo.buffet,undefined);
+  g.run('S.q=cost();tribulation=(r,cb)=>cb(100);attemptBreakthrough()');
+  assert.equal(g.state().skillEvo.buffet,1);
+});
+test('bloodline passives cap at two and lethal protection resets per fight',()=>{
+  const g=game();
+  g.run('A.passive(PASSIVE[4][0]);S.bl=4;A.passive(PASSIVE[4][0]);A.passive(PASSIVE[3][0])');
+  assert.deepEqual(g.state().passives,['pas_bl0_ember','pas_bl4_primordial']);
+  assert.equal(g.run('const battle=skillEncounter(0);battle.survive(-1,100)'),15);
+  assert.equal(g.run('battle.survive(0,100)'),0);
+  assert.equal(g.run('skillEncounter(0,true).survive(0,100)'),15);
 });
