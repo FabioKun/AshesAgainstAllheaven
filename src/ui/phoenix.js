@@ -121,3 +121,15 @@ Object.assign(SCENE,{1:['#b9d4c4','#eef0da','forest'],2:['#c9a58a','#f0d9b0','fo
 function installPhoenixArt(){
 document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(IMG).map(([k,v])=>`<image id="im_${k}" href="${v[0]}" width="${v[1]}" height="${v[2]}"/>`).join('')}${PLUME.map((c,i)=>filt('pal'+i,rgb(c[1]),rgb(c[2]))).join('')}${filt('goldf',rgb('#d98a14'),rgb('#ffd35a'))}</defs></svg>`);
 }
+
+/* Chapter illustrations are presentation-only. Keys are not saved. */
+const STORY_ART={
+ ch01_breakfast:['assets/story/ch01_breakfast.webp','First-person view from the phoenix egg'],
+ ch02_chase:['assets/story/ch02_chase.webp','The vulture pursues the newborn phoenix'],
+ ch03_fall:['assets/story/ch03_fall.webp','The forest below the falling phoenix'],
+ ch04_marsh:['assets/story/ch04_marsh.webp','Hidden in the marsh'],
+ ch04_forest:['assets/story/ch04_forest.webp','Hidden in the forest']
+};
+const storySceneKey=(n,node)=>n===1?'ch01_breakfast':n===2?'ch02_chase':n===3?'ch03_fall':n===4?(node===marsh||node===marshOut?'ch04_marsh':node===woods||node===woodOut?'ch04_forest':null):null;
+const storyIllustration=(id,preview=false)=>STORY_ART[id]?`<img class="story-cinema ${preview?'story-cinema--preview':'story-cinema--scene'}" src="${STORY_ART[id][0]}" alt="${STORY_ART[id][1]}" width="1536" height="864"${preview?' loading="lazy"':''}>`:'';
+const storyPreview=n=>{const ids=n===4?['ch04_marsh','ch04_forest']:[storySceneKey(n)];return ids[0]?`<div class="story-previews${n===4?' story-previews--routes':''}">${ids.map(id=>storyIllustration(id,true)).join('')}</div>`:''};

@@ -1,0 +1,22 @@
+{
+  "ch01_breakfast": {
+    "sha256": "c993a44faa10f9a8655fc344c1fde916d52c10cf68aaf156be8a4e16fadaabe4",
+    "bytes": 250696
+  },
+  "ch02_chase": {
+    "sha256": "4ace82874812b791173b84a1194508d1c5e38e36fdbbdaba85f701c3148f18f1",
+    "bytes": 380522
+  },
+  "ch03_fall": {
+    "sha256": "8a246d150d0898c50e288b5377a5a01a46f93509373bacb2ba39db9305b1489a",
+    "bytes": 310582
+  },
+  "ch04_marsh": {
+    "sha256": "9d8a9e88fb05ff506cae2fd00c5fbd2442a2ee4be0e31df8bb0af48d3035b5cf",
+    "bytes": 356214
+  },
+  "ch04_forest": {
+    "sha256": "afeaad5f81d21e3b4b8622fb484aad28c059f73c7fbdd22e33fc849d762c0eb6",
+    "bytes": 329574
+  }
+}
