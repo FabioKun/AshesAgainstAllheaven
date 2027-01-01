@@ -117,7 +117,7 @@ test('Current game matches P0 across stable IDs, screens, formulas and gameplay 
   const baselineIcons=JSON.parse(game(storage(),p0Main).run('JSON.stringify(ICO)'));
   const normalizeArt=html=>html.replace(/<img class="item-icon(?: item-icon--detail)?" src="assets\/items\/(\w+)\.webp" alt="" draggable="false">/g,(tag,id)=>{
     assert.ok(Object.hasOwn(baselineIcons,id),id);return baselineIcons[id];
-  });
+  }).replace(/<img class="currency-icon" src="assets\/currencies\/(jade|flames|seals|crystals)\.webp" alt="" draggable="false">/g,'');
   function same(a,b,step){const next=observe(b);next.modal=normalizeArt(next.modal);next.main=normalizeArt(next.main);assert.deepEqual(next,observe(a),step)}
   function doBoth(a,b,step){a.run(step);b.run(step);same(a,b,step)}
   for(const realm of [0,6,13,22,32]){
@@ -162,4 +162,15 @@ test('all 17 item icons render in the bag and detail popup without altering inve
   const again=game(g.store);
   assert.deepEqual(again.state().mats,before.mats);
   assert.deepEqual(again.state().pills,before.pills);
+});
+
+test('currency images and all hunt sprites preserve display labels, catalog IDs and state',()=>{
+  const g=game(),before=g.state();
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(Object.keys(CURRENCY_ART))')),['jade','flames','seals','crystals']);
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(Object.keys(HUNT_ART))')),JSON.parse(g.run('JSON.stringify([...GAME,...BIG].map(x=>x[0]))')));
+  for(const label of ['jade','flames'])assert.match(g.el(label).innerHTML,new RegExp('assets/currencies/'+label+'\\.webp'));
+  g.run('S.ch={name:"Art test",g:"Female",o:0,root:0,body:0,el:0};S.intro=1;tab="fate";render()');
+  assert.match(g.el('main').innerHTML,/assets\/currencies\/crystals\.webp/);assert.match(g.el('main').innerHTML,/assets\/currencies\/seals\.webp/);
+  assert.equal(g.state().j,before.j);assert.equal(g.state().f,before.f);assert.equal(g.state().seals,before.seals);assert.equal(g.state().crystals,before.crystals);
+  assert.equal(g.run('save()'),true);const again=game(g.store);assert.equal(again.state().ch.name,'Art test');
 });

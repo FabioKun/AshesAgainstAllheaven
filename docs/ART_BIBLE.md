@@ -16,14 +16,22 @@ Gemini: propose a consistent future visual direction only after approval. Use st
 - Supplied WebPs are used byte-for-byte, 256 × 256, lossless with alpha; total 878,306 bytes. Source ZIP contains 1024 × 1024 PNG masters, retained outside the runtime repository. No image bytes embedded in code.
 - Display: 48 px bag icon, 128 px item detail; preserve count overlay, button labels and item actions. See `tests/item-art-integrity.json` for hashes.
 
-## Batch 2 — Core currencies (approved art direction; not integrated)
+## Batch 2 — Core currencies (integrated in candidate)
 Currency art uses separate filenames from player-save keys. Exact current save fields verified below; no renaming or migration.
 
-| Currency | Current state field | Asset ID | Proposed runtime path |
+| Currency | Current state field | Asset ID | Runtime path |
 |---|---|---|---|
 | Spirit Jade (all grades) | S.j | jade | assets/currencies/jade.webp |
 | Nirvana Flames | S.f | flames | assets/currencies/flames.webp |
 | Fate Seals | S.seals | seals | assets/currencies/seals.webp |
 | Roll Crystals | S.crystals | crystals | assets/currencies/crystals.webp |
 
-Export PNG masters at 1024 × 1024, runtime lossless 256 × 256 WebP with meaningful transparency; consistent ink-wash style. Downscale using a high-quality alpha-aware resampler and validate decoded dimensions, alpha and VP8L. Do not create additional currency counters or modify save keys. Wild Hunt art is a later separate batch.
+Export PNG masters at 1024 × 1024, runtime lossless 256 × 256 WebP with meaningful transparency; consistent ink-wash style. Downscale using a high-quality alpha-aware resampler and validate decoded dimensions, alpha and VP8L. Do not create additional currency counters or modify save keys. The delivered descriptive filenames are mapped to the approved currency paths above; bytes unchanged. The HUD uses jade/flames and Fate cards use seals/crystals; text and amounts remain readable.
+
+
+## Batch 3 — Wild Hunt beasts (integrated in candidate)
+- `assets/beasts/{bird,duck,hare,boar,deer,snake,wolf,storm_dragon,nine_stripe_tiger,heaven_peacock}.webp`.
+- `GAME` and `BIG` are ordered arrays in `src/systems/activities.js`, not persisted named IDs. HUNT_ART maps original emoji keys to paths without touching array order, movement, hitboxes, HP, spawn rates or loot. Canvas draws sprites at the original size, with emoji fallback until loaded or if unavailable.
+- Four extra heavenly beast art-only files: `azure_dragon`, `white_tiger`, `vermilion_bird`, `black_tortoise` in assets/beasts. Not wired to gameplay or lore.
+- All 18 runtime files are supplied byte-for-byte, 256 × 256 lossless RGBA WebP with alpha range 0–255. All 18 PNG masters are 1024 × 1024 RGBA, retained in the original ZIP outside runtime. See tests/currency-beast-art-integrity.json.
+- Pet batch deferred until current reported save and combat issues are fixed; no new mechanics approved.

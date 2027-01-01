@@ -1,0 +1,92 @@
+{
+  "assets/currencies/jade.webp": {
+    "sha256": "3645f171bf3847fea7bccba4be2428c6b0d575b7836b595ba3d730dc11b40c0b",
+    "bytes": 49072,
+    "staged": false
+  },
+  "assets/currencies/flames.webp": {
+    "sha256": "d14b663e2b6eeab11cbb7b83fefdfb08c300f56fe77b7ec77051830ed371195c",
+    "bytes": 75828,
+    "staged": false
+  },
+  "assets/currencies/seals.webp": {
+    "sha256": "b08100bf826d701a6850d7b83157b40cd90fc17e14eeda4fe83182a70bdd47a2",
+    "bytes": 56040,
+    "staged": false
+  },
+  "assets/currencies/crystals.webp": {
+    "sha256": "0e2fc7ec6e019febaaeb758097d7265968cf5686b869af7ed007acae92815eb8",
+    "bytes": 44646,
+    "staged": false
+  },
+  "assets/beasts/bird.webp": {
+    "sha256": "a562a00473c1758479641323223c906ad32757e4adf575780021cca28d24a931",
+    "bytes": 41728,
+    "staged": false
+  },
+  "assets/beasts/duck.webp": {
+    "sha256": "1d56f029c667688c7944b757c02ebaec6ad074009b176d5acc8cd72858d89d29",
+    "bytes": 50516,
+    "staged": false
+  },
+  "assets/beasts/hare.webp": {
+    "sha256": "b5f9f67dd2da75031584c262b9443ac9c3a5de8f4dad62d8d9daa4d38021a124",
+    "bytes": 44472,
+    "staged": false
+  },
+  "assets/beasts/boar.webp": {
+    "sha256": "c0722414260ab1dfa4eb9eca8387e061f2514eaae250e0667b0f8afd73e9e463",
+    "bytes": 54284,
+    "staged": false
+  },
+  "assets/beasts/deer.webp": {
+    "sha256": "f852c2cef10f369dbe5138eb15e460dedf0d28e1713d9783b8260543bab4dbe7",
+    "bytes": 41464,
+    "staged": false
+  },
+  "assets/beasts/snake.webp": {
+    "sha256": "8195a42b5bf8a58aa711a5e9aec63ee4fe30e27954ce45566866c0f0a5a9795b",
+    "bytes": 57726,
+    "staged": false
+  },
+  "assets/beasts/wolf.webp": {
+    "sha256": "252cf41794a98704c46f0602088a2d1f166cefb71ca61b539365574808eda260",
+    "bytes": 48840,
+    "staged": false
+  },
+  "assets/beasts/storm_dragon.webp": {
+    "sha256": "dde92df7196332091e8092214efc52c001976b983f995609d2ec1ad761c259e0",
+    "bytes": 73868,
+    "staged": false
+  },
+  "assets/beasts/nine_stripe_tiger.webp": {
+    "sha256": "3ae819adced0b203487118ec876f1bb1e2fc46e8ced3789f3ee95b78efe2d6d9",
+    "bytes": 51250,
+    "staged": false
+  },
+  "assets/beasts/heaven_peacock.webp": {
+    "sha256": "26ba50703f879c50d0a8caaf3abba7515ff2685ea9fd2499e2e5e449d48fa2f0",
+    "bytes": 52836,
+    "staged": false
+  },
+  "assets/beasts/azure_dragon.webp": {
+    "sha256": "9c8673bb59c5bb6d18185ee34e87836ce4fd7167c6a044f8daf949149c9ca34d",
+    "bytes": 77556,
+    "staged": true
+  },
+  "assets/beasts/white_tiger.webp": {
+    "sha256": "673ea32b9e6120d531a5b7c67be0d39e7016cc672f9bb4a493e2cce3c7aec847",
+    "bytes": 61836,
+    "staged": true
+  },
+  "assets/beasts/vermilion_bird.webp": {
+    "sha256": "28986c2c0c7799ee75f2cd19e0d395cfffa75e8d4beb1982386f26231901109e",
+    "bytes": 92990,
+    "staged": true
+  },
+  "assets/beasts/black_tortoise.webp": {
+    "sha256": "217b3de714ed984047f4deaa8639236c5498e466904e96c6ddcd3dafe8f99f28",
+    "bytes": 53918,
+    "staged": true
+  }
+}

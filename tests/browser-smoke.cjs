@@ -8,7 +8,7 @@ const {pathToFileURL}=require('node:url');
 const root=path.resolve(__dirname,'..');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp'};
 const itemIds=Object.keys(require('./item-art-integrity.json'));
-const assets=[...Object.keys(require('./baseline-integrity.json').assets),...itemIds.map(id=>'assets/items/'+id+'.webp')];
+const assets=[...Object.keys(require('./baseline-integrity.json').assets),...itemIds.map(id=>'assets/items/'+id+'.webp'),...Object.keys(require('./currency-beast-art-integrity.json'))];
 (async()=>{
   const server=http.createServer(async(req,res)=>{
     const prefix='/game/';
@@ -41,6 +41,13 @@ const assets=[...Object.keys(require('./baseline-integrity.json').assets),...ite
       await page.waitForTimeout(300);
       assert.equal(await page.evaluate(()=>S.ch.name),'Browser Smoke');
       await page.evaluate(()=>save());
+      // Verify all live hunt sprites decode and use canvas drawing instead of emoji.
+      assert.equal(await page.evaluate(async()=>{loadHuntImages();await Promise.all(Object.values(huntImages).map(i=>i.decode()));let draws=0;const ctx={drawImage(){draws++},fillText(){throw Error('Missing hunt sprite')}};for(const s of [...GAME,...BIG.map(b=>[b[0],'fly',2.4,'hcore',76])])drawHuntBeast(ctx,{s,x:150,y:100});return draws}),10);
+      assert.equal(await page.locator('#jade .currency-icon').count(),1);
+      assert.equal(await page.locator('#flames .currency-icon').count(),1);
+      await page.locator('[data-a="tab:fate"]').click();
+      await page.locator('#main .currency-icon').first().waitFor();
+      assert.equal(await page.locator('#main .currency-icon').count(),2);
       await page.reload();
       assert.equal(await page.evaluate(()=>S.ch.name),'Browser Smoke');
       // Exercise real DOM choices, a combat turn, the live tribulation canvas,
