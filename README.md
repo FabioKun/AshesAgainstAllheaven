@@ -15,6 +15,7 @@ A free, mobile-first idle xianxia RPG starring a phoenix. Open `index.html` in a
 - `assets/currencies/`: 4 display-only currency icons.
 - `assets/beasts/`: 10 Wild Hunt sprites and 4 staged Heavenly Beast images.
 - `assets/equipment/`: 50 transparent equipment icons indexed by GEAR.
+- `assets/skills/`: 37 technique, passive and innate icons.
 - `assets/island/tiles/`: ten Sealed Island map sprites keyed by tile ID.
 - `assets/pets/`: 7 approved transparent spirit pet icons.
 - `assets/story/`: 5 approved cinematic illustrations for Chapters 1–4.

@@ -515,3 +515,27 @@ test('Arts filters, focus and details stay out of save state',()=>{
  assert.doesNotMatch(g.run('A.artFilter("Locked");viewTech()'),/artFocus:buffet/);
  assert.deepEqual(g.state(),before);
 });
+
+test('P7 covers the live catalog and shares the innate flame across combat modes',()=>{
+ const g=game(),hashes=require('./skill-art-integrity.json');
+ const ids=JSON.parse(g.run("JSON.stringify([...Object.keys(TECH),...PASSIVE.map(p=>p[0]),'true_phoenix_flame'])"));
+ assert.equal(ids.length,37);
+ assert.deepEqual(Object.keys(hashes).sort(),[...ids].sort());
+ g.run('learnSkill("buffet","Jade");isle()');
+ const before=g.state(),view=g.run('viewTech()');
+ for(const id of ids){
+   const file='assets/skills/'+id+'.webp';
+   assert.ok(view.includes(file),id);
+   assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex'),hashes[id]);
+ }
+ assert.deepEqual(g.state(),before);
+ assert.match(view,/class="art-slots"[^>]*><button[^>]*><img [^>]*buffet.webp/);
+ for(const run of ['fight("Foe",0,()=>{})','brawl("Foe","",false,()=>{})']){
+   g.run(run);
+   const html=g.el('modal').innerHTML;
+   assert.equal(html.match(/true_phoenix_flame\.webp/g).length,1);
+   assert.match(html,/buffet\.webp/);
+   assert.doesNotMatch(html,/skills\/(talon|rest|preen)\.webp/);
+ }
+ assert.deepEqual(g.state(),before);
+});

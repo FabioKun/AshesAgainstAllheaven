@@ -12,7 +12,7 @@ const itemIds=Object.keys(require('./item-art-integrity.json'));
 const petIds=Object.keys(require('./pet-art-integrity.json'));
 const storyIds=Object.keys(require('./story-art-integrity.json'));
 const equipmentIds=Object.keys(require('./equipment-art-integrity.json')).sort();
-const assets=[...equipmentIds.map(id=>'assets/equipment/gear_'+id+'.webp'),...storyIds.map(id=>'assets/story/'+id+'.webp'),...petIds.map(id=>'assets/pets/'+id+'.webp'),...Object.keys(require('./baseline-integrity.json').assets),...itemIds.map(id=>'assets/items/'+id+'.webp'),...Object.keys(require('./currency-beast-art-integrity.json'))];
+const assets=[...Object.keys(require('./skill-art-integrity.json')).map(id=>'assets/skills/'+id+'.webp'),...equipmentIds.map(id=>'assets/equipment/gear_'+id+'.webp'),...storyIds.map(id=>'assets/story/'+id+'.webp'),...petIds.map(id=>'assets/pets/'+id+'.webp'),...Object.keys(require('./baseline-integrity.json').assets),...itemIds.map(id=>'assets/items/'+id+'.webp'),...Object.keys(require('./currency-beast-art-integrity.json'))];
 (async()=>{
   const server=http.createServer(async(req,res)=>{
     const prefix='/game/';
@@ -108,6 +108,9 @@ const assets=[...equipmentIds.map(id=>'assets/equipment/gear_'+id+'.webp'),...st
       await page.evaluate(()=>{S.j=500;S.mats.core=1});
       await page.locator('[data-a="tab:tech"]').click();
       await page.locator('.art-row[data-a="artFocus:mend"]').click();
+      assert.equal(await page.locator('.art-row .skill-icon').count(),31);
+      assert.equal(await page.locator('.art-blood .skill-icon').count(),5);
+      assert.equal(await page.locator('.art-row .skill-icon').first().evaluate(async img=>{await img.decode();return img.width}),40);
       await page.locator('[data-a="imprint:mend,core"]').click();
       await page.locator('.art-row[data-a="artFocus:buffet"]').click();
       await page.locator('[data-a="learn:buffet"]').click();

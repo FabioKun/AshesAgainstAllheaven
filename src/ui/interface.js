@@ -84,3 +84,12 @@ feats:()=>shown().filter(f=>{const t=tiers(f)[+S.claimed[f[1]]||0];return t&&f[4
 story:()=>[...(S.intro?['c1']:[]),...(ready_ch()?['c'+ready_ch()]:[]),...(S.r>=13?['feast']:[]),...(S.thirteen?['breath']:[])],
 people:()=>[...Object.keys(LINE).filter(k=>S.aff[k]!==undefined),...OTHERS.filter(o=>cleared()>=o[1]).map(o=>o[0]),...(grown()?['mates']:[])]};
 
+
+// Display only. The innate flame has different move keys in the two combat modes.
+function skillIcon(id){
+  return `<img class="skill-icon" src="assets/skills/${id}.webp" width="40" height="40" alt="" draggable="false">`;
+}
+function moveLabel(key,name){
+  if(key==='breath'||key==='flame')return skillIcon('true_phoenix_flame')+name;
+  return Object.hasOwn(TECH,key)?skillIcon(key)+name:name;
+}
