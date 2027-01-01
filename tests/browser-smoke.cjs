@@ -43,8 +43,10 @@ const assets=[...Object.keys(require('./baseline-integrity.json').assets),...ite
       assert.equal(await page.evaluate(()=>S.ch.name),'Browser Smoke');
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(KEY)).ch.name),'Browser Smoke');
       await page.locator('[data-a="tab:stats"]').click();
+      await page.locator('#main h3').filter({hasText:/^Stats$/}).waitFor();
       assert.equal(await page.locator('#main [data-a="hunt"],#main [data-a="roc"]').count(),0);
       await page.locator('[data-a="tab:act"]').click();
+      await page.locator('#main [data-a="hunt"]').waitFor();
       assert.equal(await page.locator('#main [data-a="mini:hunt"]').count(),1);
       assert.equal(await page.locator('#main [data-a="roc"]').count(),0);
       await page.getByRole('button',{name:'Hunt a beast',exact:true}).click();
