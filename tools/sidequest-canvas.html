@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phoenix side quest canvas</title>
+<meta name="claude:search" content="A side quest planning board for a xianxia phoenix story game. Edit one decision at a time, see each chapter as a map, add or remove chapters, then copy the plan. Ink-wash cards.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--p:#eee6d2;--c:#f8f2e2;--i:#25231f;--r:#a82d22;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--p:#171b1d;--c:#22282a;--i:#e9e0c9;--r:#d4503f}}
+:root[data-theme=dark]{--p:#171b1d;--c:#22282a;--i:#e9e0c9;--r:#d4503f}
+*{box-sizing:border-box}body{margin:0 auto;max-width:720px;background:var(--p);color:var(--i);font:16px/1.4 Georgia,serif;padding:12px}h1{color:var(--r);font-weight:400;margin:0}
+details,.card{background:var(--c);border-left:5px solid var(--r);padding:10px;margin:10px 0}summary{cursor:pointer}label{display:block;margin-top:8px}
+input,textarea,select{width:100%;font:inherit;background:var(--p);color:var(--i);border:1px solid #8888;padding:7px;margin-top:4px}textarea{min-height:64px}
+.line{display:block;width:100%;text-align:left;background:var(--c);color:var(--i);border-left:6px solid #888}.alt{background:none;color:var(--i);border:1px solid #888}
+button{font:inherit;background:var(--r);color:#fff;border:0;border-radius:4px;padding:7px 10px;margin:6px 4px 0 0}
+</style></head><body>
+<h1>Side quest canvas</h1><p><b>Edit</b> shows one decision at a time. <b>Map</b> shows the whole quest; tap any line to jump there.</p>
+<select id="pick" aria-label="Chapter"></select><div id="bar"></div><p id="msg" role="status"></p><textarea id="out" aria-label="Full plan" hidden></textarea><div id="view"></div>
+<script>
+const RES=['Continue','Advantage','Disadvantage','Clue','Gain ally','Fight','Careless (2 lose)','Instant loss'],COL=['#888','#27705a','#d08a2e','#2d6f9e','#8a4fb0','#a82d22','#b7791f','#000'];
+const o=(c,r=0,s='',k=[])=>({c,r,s,k}),mk=(t,w='',k=[],n='')=>({t,w,k,p:'',n,add:false});
+const START=['Pill Elder Gu','Young Master Wang','Merchant Fatty Li','Senior Sister Xu','One-Eared Fox'].map(n=>({t:n+': side quest',w:'',k:[],p:n,n:'',add:false}));
+const K='phoenix-sidequests';let L=START,cur=0,path=[],map=false,undo=null;try{L=JSON.parse(localStorage.getItem(K))||START}catch(e){}
+const $=id=>document.getElementById(id),save=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}},redo=()=>{save();draw()};
+const el=(tag,p,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;p.append(e);return e};
+const btn=(p,text,f,cls)=>{const b=el('button',p,text,cls);b.onclick=f;return b};
+function field(p,obj,key,label,tag='input'){el('label',p,label);const e=el(tag,p);e.value=obj[key];e.setAttribute('aria-label',label);e.oninput=()=>{obj[key]=e.value;save()}}
+const snap=()=>{undo=JSON.stringify(L)};
+function draw(){const c=L[cur],V=$('view'),B=$('bar'),P=$('pick');P.innerHTML='';L.forEach((x,i)=>el('option',P,`${i+1}. ${x.t}`).value=i);P.value=cur;V.innerHTML=B.innerHTML='';
+btn(B,'Edit',()=>{map=false;draw()},map?'alt':'');btn(B,'Map',()=>{map=true;draw()},map?'':'alt');btn(B,'Copy plan',copy,'alt');if(undo)btn(B,'Undo delete',()=>{L=JSON.parse(undo);undo=null;path=[];cur=Math.min(cur,L.length-1);redo()},'alt');
+if(!c)return btn(V,'Add a side quest',add);
+if(map){const walk=(list,p)=>list.forEach((x,i)=>{const b=btn(V,`${x.c||'(empty choice)'}  →  ${RES[x.r]}`,()=>{path=p;map=false;draw()},'line');b.style.marginLeft=p.length*22+'px';b.style.width=`calc(100% - ${p.length*22}px)`;b.style.borderColor=COL[x.r];walk(x.k,[...p,i])});el('h2',V,c.t);walk(c.k,[]);if(!c.k.length)el('p',V,'No choices yet.');return}
+let node=c;const crumbs=el('div',V);btn(crumbs,'Start of quest',()=>{path=[];draw()},'alt');path.forEach((n,d)=>{node=node.k[n];btn(crumbs,'› '+(node.c||'choice'),()=>{path=path.slice(0,d+1);draw()},'alt')});
+if(!path.length){const d=el('details',V);el('summary',d,'Quest details, notes and characters');field(d,c,'t','Title');field(d,c,'w','What happens','textarea');field(d,c,'p','Characters and what they say','textarea');field(d,c,'n','Notes and changes wanted','textarea');
+const l=el('label',d),x=el('input',l);x.type='checkbox';x.style.width='auto';x.checked=c.add;x.onchange=()=>{c.add=x.checked;save()};l.append(' Claude may add or bring back characters');
+const move=n=>()=>{if(L[cur+n]){[L[cur],L[cur+n]]=[L[cur+n],L[cur]];cur+=n;redo()}};btn(d,'Move earlier',move(-1),'alt');btn(d,'Move later',move(1),'alt');btn(d,'Remove quest',()=>{snap();L.splice(cur,1);cur=Math.max(0,cur-1);redo()},'alt');btn(d,'Add side quest',add)}
+el('h2',V,path.length?`After “${node.c}”, the player can:`:'The player can:');
+node.k.forEach((x,i)=>{const d=el('div',V,'','card');d.style.borderColor=COL[x.r];field(d,x,'c',`Choice ${i+1}`);el('label',d,'Result');const s=el('select',d);RES.forEach((r,n)=>el('option',s,r).value=n);s.value=x.r;s.onchange=()=>{x.r=+s.value;redo()};field(d,x,'s','What happens or what is said','textarea');
+btn(d,x.k.length?`What comes next (${x.k.length}) →`:'Add what comes next →',()=>{if(!x.k.length)x.k.push(o(''));path=[...path,i];redo()});btn(d,'Delete',()=>{snap();node.k.splice(i,1);redo()},'alt')});
+btn(V,'Add another choice here',()=>{node.k.push(o(''));redo()})}
+function add(){L.push({t:'New side quest',w:'',k:[],p:'',n:'',add:false});cur=L.length-1;path=[];map=false;redo()}
+const tree=(list,d)=>list.map(x=>'  '.repeat(d)+`- ${x.c} [${RES[x.r]}] ${x.s}\n`+tree(x.k,d+1)).join('');
+async function copy(){const text=L.map((c,i)=>`SIDE QUEST ${i+1}: ${c.t}\n${c.w}\n${tree(c.k,0)}${c.p?'Characters: '+c.p+'\n':''}${c.n?'Notes: '+c.n+'\n':''}${c.add?'(Claude may add or bring back characters)\n':''}`).join('\n');
+const out=$('out');out.hidden=false;out.value=text;try{await navigator.clipboard.writeText(text);$('msg').textContent='Copied. Paste it into the chat.'}catch(e){out.select();$('msg').textContent='Select the text below, copy it, and paste it into the chat.'}}
+$('pick').onchange=e=>{cur=+e.target.value;path=[];$('out').hidden=true;draw()};
+draw();
+</script></body></html>

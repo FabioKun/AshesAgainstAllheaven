@@ -1,0 +1,23 @@
+:root{color-scheme:light;--p:#eee6d2;--c:#f8f2e2;--i:#25231f;--m:#6b655a;--r:#a82d22;--j:#27705a;--g:#b9822b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--p:#171b1d;--c:#22282a;--i:#e9e0c9;--m:#a39c8b;--r:#d4503f;--j:#62b598;--g:#dfab52}}
+:root[data-theme=dark]{color-scheme:dark;--p:#171b1d;--c:#22282a;--i:#e9e0c9;--m:#a39c8b;--r:#d4503f;--j:#62b598;--g:#dfab52}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#0d0f10;font:16px/1.35 'EB Garamond',Georgia,serif}
+#app{max-width:430px;height:100%;margin:auto;background:var(--p);color:var(--i);display:flex;flex-direction:column;position:relative;overflow:hidden}
+header{padding:8px 12px;border-bottom:2px solid var(--i)}h1,h2,h3{font-family:'Ma Shan Zheng',KaiTi,serif;font-weight:400;margin:4px 0}h1{font-size:24px;color:var(--r)}
+.bar{height:9px;background:#8884;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--j),var(--g))}
+.row{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#stage{position:relative;height:200px;flex:none}#stage svg,#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+main{flex:1;overflow-y:auto;padding:8px 12px 20px}
+.card{background:var(--c);border-left:3px solid var(--j);padding:8px 10px;margin:8px 0}small{color:var(--m);display:block}
+button{font:600 15px 'EB Garamond',serif;color:#fff8e8;background:var(--r);border:2px double #fff6;border-radius:4px;padding:7px 11px;margin:3px 2px;position:relative;overflow:hidden}
+button:disabled{filter:grayscale(1);opacity:.5}button:focus-visible{outline:3px solid var(--g)}
+.ink{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#000;opacity:.4;animation:ink .5s forwards;pointer-events:none}@keyframes ink{to{transform:scale(14);opacity:0}}
+nav{display:flex;border-top:2px solid var(--i)}nav button{flex:1;margin:0;border-radius:0;background:var(--c);color:var(--i);border:0;font-size:11.5px;min-width:0;padding:11px 0}nav button.on{background:var(--r);color:#fff}
+.fl{position:absolute;color:var(--g);font-weight:600;pointer-events:none;animation:up 1s forwards;text-shadow:0 1px 2px #000;z-index:4}@keyframes up{to{transform:translateY(-55px);opacity:0}}
+#modal,#trib{position:absolute;inset:0;z-index:5;display:none}#modal{background:#000a;padding:20px;align-items:center}#modal>div{background:var(--p);border:3px double var(--r);padding:14px;width:100%;max-height:90%;overflow:auto}
+#trib{background:#10131a;color:#eee}#trib canvas{width:100%;height:100%;touch-action:none}#thud{position:absolute;top:8px;left:12px;right:12px;pointer-events:none}#tbtn{position:absolute;bottom:10px;width:100%;text-align:center}
+textarea{width:100%;height:70px}
+@media(prefers-reduced-motion:reduce){.ink,.fl{animation-duration:.01s}}
+
+/* Persistent save/recovery warning. Hidden during normal play. */
+#save-status:not([hidden]){padding:6px 10px;background:#ffe5a7;color:#412600;font-size:13px;border-bottom:1px solid #b9822b;flex:none}

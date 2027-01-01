@@ -1,0 +1,65 @@
+{
+  "commit": "f230717a3cddee0fc481a8c03c2991ffed1a8c94",
+  "story": {
+    "early_chapters": {
+      "pattern": "// Chapters 1 to 4, in the owner\\'s own words[\\s\\S]*?const TITLES=\\{[^\\n]*?\\};",
+      "sha256": "dd0b157c5899569f9e1474ebbc4e2d571cb2bc946f30cb69adb16f2a4977f2cb"
+    },
+    "book": {
+      "pattern": "const BOOK=\\[[\\s\\S]*?(?=function play\\()",
+      "sha256": "7b15e599a7799aa2fe7bfdb68b7f3ecf58a582ccbabf5c5e0791240a64e44a44"
+    },
+    "ending": {
+      "pattern": "// The ending: storm, then duel, then choice\\.[\\s\\S]*?(?=// Encounters are rare)",
+      "sha256": "2b9bc13e29bba47342d9599f4022d4db6958f3ed67cb48efac1b1942c1f95a11"
+    },
+    "encounters": {
+      "pattern": "// Encounters are rare[\\s\\S]*?(?=// Painted portraits)",
+      "sha256": "d7aeb6d1f84d9d4441a57ea4b7ed9f502dc4f46beff0a72bbaac430cedfc28c8"
+    }
+  },
+  "assets": {
+    "assets/phoenix/b0.webp": "d2effd3b488c04f61f6f1e8f6da9fabc29f89ac484408e5bf136075ef1267309",
+    "assets/phoenix/b1.webp": "4089493ff22c95d2d5778c9b24829616b7c26128fe0a38d4847191c2cb8f6bb5",
+    "assets/phoenix/b2.webp": "f126554b95d2aa7416bde23fe9d25b9291d4567c4899187b71edebac7762e872",
+    "assets/phoenix/w0.webp": "9d90e4560f2bec95d532dd737e008553ee5a563c13fc3dcde19d5c7a81d0d9df",
+    "assets/phoenix/w1.webp": "e4f57b91c088edfd951d50962a836f9768d26d1065a7b3c2ad121549ffa58733",
+    "assets/phoenix/w2.webp": "260123950bd0fbd5cbacd011f2691ac8c4283bb789ad8fae0ac8046d40d549c6",
+    "assets/phoenix/t0.webp": "e4be42c17e0225683f0b1e5576086ffdfc5f6bd30e245d7d7015ea584a855aa5",
+    "assets/phoenix/t1.webp": "cac6e458df77cb511828c1edede64016cefa213c7f420246b4057e9df7c566d4",
+    "assets/phoenix/t2.webp": "d0b8716319440b5605f3ffc9b691a09a6f2c6d2eac65b5a99ee305463f938d7c",
+    "assets/phoenix/t3.webp": "04953f50f83ea0d7c68f1d5813b9cd8874b9d6f8058809aae5188a93c217874b",
+    "assets/phoenix/t4.webp": "bb758b13947099bc9d641eaa3265939e0ef5dde90eb42f880338315e01863109",
+    "assets/phoenix/t5.webp": "fb69835bb582635e383f0134debdfee4358d6a0c5fb25f28e9d2f5bdcd8974db",
+    "assets/phoenix/c0.webp": "2a8e1366cfe268adf8ab425a332dda06e622ea57fc3cbd868b72cdae81f84449",
+    "assets/phoenix/c1.webp": "2991a90b4ab752b1d3c7c86d63ef0cec86bb8650ffe1a8293d8e94a960ea568e",
+    "assets/phoenix/c2.webp": "b6aba0bc15e7cf4e3f1442d71e9f99f58592581dceadd44febf2fb5f97780e20",
+    "assets/phoenix/el0.webp": "5365c0d657c11443b2e2998239685a4d17bf64a338bde9a54fb6bc49eb20c1de",
+    "assets/phoenix/er0.webp": "bfb938e26e53e3e2b33594d78df534049aee692ef97fcf6912320bd889667b5e",
+    "assets/phoenix/el1.webp": "99fe14debad108e7ccb3e9ee9c4be65b5b8e0d57119ee063b6d475dc0abea0fc",
+    "assets/phoenix/er1.webp": "1132e7a549d0ff63a2dc649b7b013d4c7c32734a79b53f0ef2ba07fdb57a2c08",
+    "assets/phoenix/el2.webp": "7e21b9dcd5d9f1003602871e87167531d1d1450d71afeab71819dc366190e574",
+    "assets/phoenix/er2.webp": "2c2cdf1b48c72abbb6fd89882d9cb6d2814b8d2230f1aca0057d47433d6775c1",
+    "assets/phoenix/a1.webp": "ba8f0417601b7d5330d634ba4fae34837b2f387e468ca5f306f570fb41a98516",
+    "assets/phoenix/a2.webp": "989f2d7cfddb574aefb4ee257776febcdc9ef4cc983b73cad0f5fd3eb1102a77",
+    "assets/phoenix/a3.webp": "ff6daba687bba18e0cb135355d0ca50b836f128465cbd254af73aa3df9609343",
+    "assets/phoenix/a4.webp": "24da6009f2e4357ebe3b1c34f76e7b6c4a4606e9ccf4af0263937bf4701b12f8",
+    "assets/phoenix/a5.webp": "ddf834ac76b7b1b7f318a01ae5f5c05a409dafe1f4defd65bb84b8b48f9a5c4d",
+    "assets/phoenix/a6.webp": "3e01526570c34e6ec8103e5a26485461c69d075d02b78159403250cbd9ead63a",
+    "assets/phoenix/k0.webp": "66eed4a9b8f2e936b9bd2ab6e2e3bf6aced27fd04004e7e4ce5824c63ccda5d1",
+    "assets/phoenix/k1.webp": "bad538559dcecbfd9bbab26a52bbb3046d9399db7203fe0d1a49daa11afc6b00",
+    "assets/phoenix/k2.webp": "fa84df2f24f5aabf4a031014487ca98bc0162c6a03ad5afab23a9809aeda60ee",
+    "assets/backgrounds/bg.webp": "60a5bae8c777ed6271389d672300f8397b8f361d7b17ab3cf1c2f16320547b82",
+    "assets/phoenix/a7f.webp": "77e33e7c703707862b10217fbfc52121719bc78b6ab52f0d7a661c5e7b45adba",
+    "assets/phoenix/a7b.webp": "187864f0b662a031affeb4bbd18180eb4a47f183fb77e903eb1cc8d740ce8b43",
+    "assets/portraits/gu.webp": "f4067991ad600552cbee18a6082309f10bc566f347eba92eb6a353bdf9a21664",
+    "assets/portraits/wang.webp": "ea4cb1e02e551b89e350d54aeeb7d6225bd209104e4a9926c82f44d2f7e57228",
+    "assets/portraits/fat.webp": "797ba805766235c4d4225ccc9dd0f37bb25e3c4c418aaf8ed7dc9c17ee5783c8",
+    "assets/portraits/xu.webp": "be7d41a38fbe137338850a0a862f448e0306c904c8acfb6b00b751e680ef8bfe",
+    "assets/portraits/vul.webp": "d9dad61cc01c789e4a1dd54989fa7b105e02efca659b0a5c5c359806c0cfa698"
+  },
+  "editors": {
+    "chapter-canvas.html": "ce05511e8947f5d45fb34cac7dd73de553dcc3806ccbff2c3c09d802d9031e95",
+    "sidequest-canvas.html": "264475d86950ec85957bc5f6c36573e9df568e8e2ad5209ef3f9511f889de15d"
+  }
+}

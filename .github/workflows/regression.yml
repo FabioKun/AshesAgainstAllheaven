@@ -1,0 +1,26 @@
+name: Game regression
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check src/core/save.js
+          node --check src/main.js
+          git show f230717a3cddee0fc481a8c03c2991ffed1a8c94:index.html > "$RUNNER_TEMP/baseline.html"
+          BASELINE_HTML="$RUNNER_TEMP/baseline.html" node --test tests/*.test.cjs
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+          node tests/browser-smoke.cjs
