@@ -9,7 +9,8 @@ const {pathToFileURL}=require('node:url');
 const root=path.resolve(__dirname,'..');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp'};
 const itemIds=Object.keys(require('./item-art-integrity.json'));
-const assets=[...Object.keys(require('./baseline-integrity.json').assets),...itemIds.map(id=>'assets/items/'+id+'.webp'),...Object.keys(require('./currency-beast-art-integrity.json'))];
+const petIds=Object.keys(require('./pet-art-integrity.json'));
+const assets=[...petIds.map(id=>'assets/pets/'+id+'.webp'),...Object.keys(require('./baseline-integrity.json').assets),...itemIds.map(id=>'assets/items/'+id+'.webp'),...Object.keys(require('./currency-beast-art-integrity.json'))];
 (async()=>{
   const server=http.createServer(async(req,res)=>{
     const prefix='/game/';
@@ -80,6 +81,12 @@ const assets=[...Object.keys(require('./baseline-integrity.json').assets),...ite
       await page.getByRole('heading',{name:'Your Golden Finger awakens',exact:true}).waitFor();
       await page.getByRole('button',{name:'Continue',exact:true}).click();
       await page.locator('#modal').waitFor({state:'hidden'});
+      await page.locator('[data-a="tab:pet"]').click();
+      await page.waitForFunction(()=>document.querySelectorAll('#main .pet-icon').length===7);
+      assert.deepEqual(await page.locator('#main .pet-icon').evaluateAll(async images=>{
+        await Promise.all(images.map(i=>i.decode()));
+        return images.map(i=>[i.getAttribute('src'),i.naturalWidth,i.naturalHeight]);
+      }),petIds.map(id=>['assets/pets/'+id+'.webp',256,256]));
       await page.locator('[data-a="tab:inv"]').click();
       await page.waitForFunction(()=>document.querySelectorAll('#main .item-icon').length===17);
       assert.deepEqual(await page.locator('#main .item-icon').evaluateAll(async images=>{

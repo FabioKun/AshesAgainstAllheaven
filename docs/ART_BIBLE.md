@@ -35,3 +35,8 @@ Export PNG masters at 1024 × 1024, runtime lossless 256 × 256 WebP with meanin
 - Four extra heavenly beast art-only files: `azure_dragon`, `white_tiger`, `vermilion_bird`, `black_tortoise` in assets/beasts. Not wired to gameplay or lore.
 - All 18 runtime files are supplied byte-for-byte, 256 × 256 lossless RGBA WebP with alpha range 0–255. All 18 PNG masters are 1024 × 1024 RGBA, retained in the original ZIP outside runtime. See tests/currency-beast-art-integrity.json.
 - Pet batch deferred until current reported save and combat issues are fixed; no new mechanics approved.
+
+## Batch 4 — Spirit pets
+- Runtime icons: `assets/pets/{parrot,mastiff,crane,fox,dragon,tortoise,hatch}.webp`; exact existing PET keys and order retained. `PET_ART` and `petIcon` in src/systems/items.js handle display only.
+- Seven supplied lossless 256 × 256 RGBA WebPs, 329,630 bytes total; all seven 1024 × 1024 RGBA PNG masters remain in the original ZIP outside runtime. Alpha extrema 0–255; exact bytes retained. See tests/pet-art-integrity.json.
+- Owned pet cards show 72 px artwork; pet discovery popup shows 112 px. Undiscovered spirits retain anonymous placeholders. No pet or save changes; no new dependencies.

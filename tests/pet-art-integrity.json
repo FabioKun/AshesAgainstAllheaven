@@ -1,0 +1,30 @@
+{
+  "parrot": {
+    "sha256": "6b61d53ebd0811af4440c0fb34eef6d566f9e8ecd5ed17c564c684cc2f7bf0ab",
+    "bytes": 49148
+  },
+  "mastiff": {
+    "sha256": "98e7b55a30e1ee7a271fe66cbd9d6b1c2df83b9f00594cc4b409ebb1fdd031c5",
+    "bytes": 49402
+  },
+  "crane": {
+    "sha256": "44ac5cdd13cd8fddb85578fe776ce97beb72d2d8c71e13dd5b13e09432929870",
+    "bytes": 35738
+  },
+  "fox": {
+    "sha256": "3e32813bc47bdff2a6e1f16cc9935eae95d556e373052e6e6c84338782c9f63f",
+    "bytes": 41858
+  },
+  "dragon": {
+    "sha256": "a22321f2c0478a6d01d583355af0049edf9ba796425292363186a53ceb261088",
+    "bytes": 57758
+  },
+  "tortoise": {
+    "sha256": "fb9a3f44d2841e2317e520ed39d03895525f5bd6a451ff97d266927eaa6ad774",
+    "bytes": 49932
+  },
+  "hatch": {
+    "sha256": "32169241e0586fa6589eb3bf0c5bc61cbfa0c7634408a41efaf2a0e5434386c4",
+    "bytes": 45794
+  }
+}

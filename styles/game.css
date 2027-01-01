@@ -49,3 +49,6 @@ nav{background:#173a31;border-top:3px solid #c9a24a}nav button{background:none;c
 
 /* Low-noise checkpoint timestamp, separate from recovery warnings. */
 #last-saved{font-size:10px;line-height:1.15;text-align:right;color:#e3cda9;margin-top:2px}
+
+/* Pet art is presentation-only; never covers action labels. */
+.pet-icon{display:block;width:72px;height:72px;object-fit:contain;margin:0 auto 6px;max-width:100%}.pet-icon--detail{width:112px;height:112px}
