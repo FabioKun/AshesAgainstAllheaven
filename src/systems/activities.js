@@ -84,12 +84,18 @@ function cycle(a,quiet){
 
 const claim2=i=>{const k=isle().t[i];claimIslandTile(i);if(k==1||k==6||(k==2&&R()<.35)){float(drop(k==6?3:k==1?.5:0),10,30);save()}};
 
-const minigameHunt=()=>game('Wild Hunt',`<p id="info">Tap to spit flame. Watch for super beasts.</p>${cv(260)}`,()=>{const c=$('cv'),x=c.getContext('2d'),bag={};let n=0,kills=0,ammo=20,a,t=0,flash,boss=0,slain='';
+// Presentation mapping only: preserve GAME/BIG order, hitboxes, and rewards.
+const HUNT_ART={'🐦':'assets/beasts/bird.webp','🦆':'assets/beasts/duck.webp','🐇':'assets/beasts/hare.webp','🐗':'assets/beasts/boar.webp','🦌':'assets/beasts/deer.webp','🐍':'assets/beasts/snake.webp','🐺':'assets/beasts/wolf.webp','🐉':'assets/beasts/storm_dragon.webp','🐅':'assets/beasts/nine_stripe_tiger.webp','🦚':'assets/beasts/heaven_peacock.webp'};
+const huntImages={};
+function loadHuntImages(){if(typeof Image==='undefined')return;for(const [id,path] of Object.entries(HUNT_ART)){if(!huntImages[id]){const image=new Image();image.src=path;huntImages[id]=image;}}}
+function drawHuntBeast(ctx,beast){const [id,,,,size]=beast.s,image=huntImages[id];if(image&&image.complete&&image.naturalWidth){ctx.drawImage(image,beast.x-size/2,beast.y-size/2,size,size);}else{ctx.font=size+'px serif';ctx.fillStyle='#000';ctx.fillText(id,beast.x,beast.y);}}
+
+const minigameHunt=()=>game('Wild Hunt',`<p id="info">Tap to spit flame. Watch for super beasts.</p>${cv(260)}`,()=>{const c=$('cv'),x=c.getContext('2d'),bag={};loadHuntImages();let n=0,kills=0,ammo=20,a,t=0,flash,boss=0,slain='';
 const spawn=()=>{if(n==10||ammo<=0){finish('hunt',Math.min(5,kills>>1));for(const k in bag)S.mats[k]=m(k)+bag[k];const got=Object.entries(bag).map(([k,v])=>MAT[k]+' ×'+v).join(', ');if(got||slain)$('modal').querySelector('h2').insertAdjacentHTML('afterend',`<p>${slain}${got}</p>`);return save()}n++;const sup=R()<.06,s=sup?[BIG[R()*3|0][0],'fly',2.4,'hcore',76]:GAME[R()*GAME.length|0],left=R()<.5;if(sup){ammo+=4;boss=1}const y=s[1]=='fly'?60+R()*90:222;a={s,sup,x:left?0:300,y,by:y,v:(left?1:-1)*(s[2]+stg()*.2),hp:sup?4:1,life:sup?300:150,dead:0,i:BIG.findIndex(b=>b[0]==s[0])}};
 c.onpointerdown=e=>{if(ammo<=0||a.dead)return;ammo--;const b=c.getBoundingClientRect(),X=(e.clientX-b.left)*300/b.width,Y=(e.clientY-b.top)*260/b.height;flash=[X,Y,6];if(Math.hypot(X-a.x,Y-a.y)<a.s[4]*.65){if(--a.hp<=0){a.dead=1;kills+=a.sup?3:1;bag[a.s[3]]=(bag[a.s[3]]||0)+1;if(a.sup){S.seals+=10;slain=`<b>${BIG[a.i][1]} slain!</b> +10 Seals, ${drop(3)}<br>`}}else a.v*=-1.15}};spawn();
 tick_(30,()=>{t++;const s=a.s[1];if(a.dead)a.y+=7;else{a.x+=a.v;if(s=='fly')a.y=a.by+Math.sin(t/8)*30;if(s=='hop')a.y=a.by-Math.abs(Math.sin(t/7))*60;if(s=='snake')a.y=a.by+Math.sin(t/3)*7;if(a.x<0&&a.v<0||a.x>300&&a.v>0){a.v*=-1;a.life-=50}a.life--}
 x.fillStyle=a.sup?'#3a2440':'#a9d3da';x.fillRect(0,0,300,260);x.fillStyle='#3f7a50';x.fillRect(0,236,300,24);x.font='30px serif';x.textAlign='center';x.textBaseline='middle';for(let i=0;i<6;i++)x.fillText('🌲',20+i*54,224);
-if(a.sup&&!a.dead)circ(x,a.x,a.y,48+Math.sin(t/4)*5,'#ffcf3a66');x.font=a.s[4]+'px serif';x.fillStyle='#000';x.fillText(a.s[0],a.x,a.y);if(a.sup){x.fillStyle='#e33';x.fillRect(a.x-30,a.y-50,a.hp*15,6)}if(flash&&flash[2]-->0)circ(x,flash[0],flash[1],flash[2]*3,'#f80c');$('info').textContent=`Beast ${n}/10, hits ${kills}, flame ${ammo}${a.sup?' — SUPER BEAST!':''}`;if(a.y>285||a.life<0)spawn()})});
+if(a.sup&&!a.dead)circ(x,a.x,a.y,48+Math.sin(t/4)*5,'#ffcf3a66');drawHuntBeast(x,a);if(a.sup){x.fillStyle='#e33';x.fillRect(a.x-30,a.y-50,a.hp*15,6)}if(flash&&flash[2]-->0)circ(x,flash[0],flash[1],flash[2]*3,'#f80c');$('info').textContent=`Beast ${n}/10, hits ${kills}, flame ${ammo}${a.sup?' — SUPER BEAST!':''}`;if(a.y>285||a.life<0)spawn()})});
 
 const MINI={
   fish:minigameFish,

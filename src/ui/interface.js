@@ -13,7 +13,11 @@ function actionM(i){$('modal').style.display='none';acts[i][1]&&acts[i][1]()}
 function renderScreen(){const keep=$('save')&&$('save').value;$('main').innerHTML=V[tab]();if(keep&&$('save'))$('save').value=keep;
 $('nav').innerHTML=[['cult','Cultivate'],['act','Activities'],['npc','Sect'],['pet','Relics'],['lore','Nirvana'],['fate','Fate']].map(([k,n])=>`<button data-a="tab:${k}" class="${tab==k?'on':''}">${ico(k)}<br>${n}</button>`).join('');hud()}
 
-function hud(){$('realm').textContent=NAMES[S.r];$('flames').textContent=(S.ch?'Age '+(S.age|0)+'   ':'')+'🔥 '+fmt(S.f)+' Flames';$('qi').textContent=`Qi ${fmt(S.q)} / ${fmt(cost())}`;$('jade').textContent=jf(S.j);$('qbar').style.width=Math.min(100,S.q/cost()*100)+'%';for(const k in ACT){const e=$('p_'+k);if(e)e.style.width=(S.prog[k]||0)*100+'%'}}
+// Display-only assets; currency state keys and formatting remain unchanged.
+const CURRENCY_ART={jade:'assets/currencies/jade.webp',flames:'assets/currencies/flames.webp',seals:'assets/currencies/seals.webp',crystals:'assets/currencies/crystals.webp'};
+const currencyIcon=id=>`<img class="currency-icon" src="${CURRENCY_ART[id]}" alt="" draggable="false">`;
+
+function hud(){$('realm').textContent=NAMES[S.r];$('flames').innerHTML=(S.ch?'Age '+(S.age|0)+'   ':'')+currencyIcon('flames')+' '+fmt(S.f)+' Flames';$('qi').textContent=`Qi ${fmt(S.q)} / ${fmt(cost())}`;$('jade').innerHTML=currencyIcon('jade')+' '+jf(S.j);$('qbar').style.width=Math.min(100,S.q/cost()*100)+'%';for(const k in ACT){const e=$('p_'+k);if(e)e.style.width=(S.prog[k]||0)*100+'%'}}
 
 const actionLook=()=>{modal('Appearance',lookForm(dl()),[['Save',()=>{S.ch.look=readLook();draw()}],['Cancel']]);live()};
 

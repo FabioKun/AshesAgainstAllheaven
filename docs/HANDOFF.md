@@ -18,3 +18,10 @@ P0 parent: f53d0170aa8c3163480a9f7c99f4f042a8b54f77; original main: f230717a3cdd
 - ICO retains all 17 keys in the same order, but values now point to item artwork. Bag and item detail render the same images; quantities, item actions, save schema, and story unchanged.
 - 19 local tests passed, including original/P0 parity (normalizing only approved bag images), exact asset hashes, all 17 icon views, inventory quantities and save reload. Browser CI also checks image decoding and item popups; result tracked on the draft PR. Local real Chromium unavailable.
 - Gemini: Batch 2 currency state fields and proposed art IDs/paths are in ART_BIBLE.md. Next integration needs separate owner approval. Do not merge main.
+
+
+## Batch 2/3 — currency and hunt artwork candidate
+- Based on `art/batch1-items` f4545cdfd1475a7c0b09a9c4241717752f8a38f4 (also current preview/development when started), NOT P0. Main and existing draft branches remain unchanged.
+- 4 semantic currency images at approved paths; display-only on HUD and Fate cards. 10 hunt sprites via HUNT_ART, with emoji fallback; existing GAME/BIG catalogs unchanged. 4 Heavenly Beasts staged only, no gameplay/lore. All 18 PNG masters retained in original ZIP.
+- Verified all 36 files decode with expected dimensions and alpha; WebP files lossless. Exact runtime hashes tracked. Save schema and owner story unchanged.
+- Manual playtest reported normal-mode progress loss after Chrome closure, enemies appearing to survive at 0 HP, unclear skill sources, unwanted Cultivate story reminder and missing equipment/island art. These are NOT fixed by this artwork patch. First-person story adaptation requires separate approval. Defer pet assignment until current bugs fixed; Gemini has no GitHub access and needs offline handoff.

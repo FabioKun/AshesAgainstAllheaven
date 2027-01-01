@@ -90,3 +90,15 @@ test('17 supplied lossless WebP item files have exact hashes, dimensions and alp
     assert.ok(js.includes(file),id);
   }
 });
+
+test('all 18 currency and beast runtime assets are exact lossless alpha WebPs; heavenly art is staged only',()=>{
+  const manifest=require('./currency-beast-art-integrity.json');
+  assert.equal(Object.keys(manifest).length,18);
+  assert.equal(Object.values(manifest).filter(x=>x.staged).length,4);
+  for(const [file,entry] of Object.entries(manifest)){
+    const bytes=read(file);assert.equal(sha(bytes),entry.sha256,file);assert.equal(bytes.length,entry.bytes,file);
+    assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
+    let lossless=false;for(let i=12;i+8<=bytes.length;){const size=bytes.readUInt32LE(i+4),kind=bytes.toString('ascii',i,i+4);assert.notEqual(kind,'VP8 ',file);if(kind==='VP8L'){lossless=true;assert.equal(bytes[i+8],0x2f,file);const h=bytes.readUInt32LE(i+9);assert.equal((h&0x3fff)+1,256,file);assert.equal(((h>>>14)&0x3fff)+1,256,file);assert.equal((h>>>28)&1,1,file);}i+=8+size+(size%2);}
+    assert.ok(lossless,file);assert.equal(js.includes(file),!entry.staged,file);
+  }
+});
