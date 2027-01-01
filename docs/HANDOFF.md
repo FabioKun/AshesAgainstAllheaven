@@ -39,3 +39,8 @@ P0 parent: f53d0170aa8c3163480a9f7c99f4f042a8b54f77; original main: f230717a3cdd
 - Move the existing Combat card (turn-based Wild Spirit Beast hunt and realm-22+ Roc challenge) to Activities, after the minigame card. Keep Stats informational; update the combat feat hint. The separate Hunting minigame, unlocks, combat actions, rewards, save schema and story are unchanged.
 - 28 local regression tests passed (including full original/P0 parity with the exact approved UI relocation). Browser test now checks the new location and opens/flees the actual hunt. Local Chromium executable unavailable; GitHub browser CI is the deployment gate.
 - Owner approved planning, not implementation, of the Three-Pillar Skill System. Resume deferred Gemini art assignments when navigation fix is verified: pets (parrot, mastiff, crane, fox, dragon, tortoise, hatch) and manuscript-verified cinematic chapters. Send Gemini an offline update; no repository access.
+
+## P4 — Spirit pet art
+- Owner confirmed Sprint 1 development preview is fine. Base fix/hunt-navigation 22cf69bf175a324c7c9bac39420a17fa0870cca3. Seven original supplied WebPs and seven PNG masters validated; runtime WebPs only committed, exact bytes retained.
+- Relics owned pet cards and pet discovery popup now display art. Unknown pets remain mysterious. PET keys, names, equip/feed/evolve actions, bonuses and save fields unchanged. No story edits. Browser/legacy regression gate before preview update.
+- Three-pillar mechanics remain design proposals, not implemented. Gemini has no repo access: send verified rates and hooks offline. Owner still needs to approve Jade-purchase alternative, passive effects/cap and evolution riders plus exact cinematic prompts. Skill art paused.

@@ -44,7 +44,10 @@ const loot=()=>{const s=basicLoot();return R()<.25?s+', '+drop():s};
 
 // Supporting data and helpers. IDs and catalog order are stable.
 
-function addPet(id){if(S.pets[id])return false;S.pets[id]={l:1,e:0};if(S.on.length<2)S.on.push(id);modal('A Spirit Pet joins you',`<b>${PET[id][0]}</b><p>${PET[id][3]}</p>`);return true}
+const PET_ART={"parrot":"assets/pets/parrot.webp","mastiff":"assets/pets/mastiff.webp","crane":"assets/pets/crane.webp","fox":"assets/pets/fox.webp","dragon":"assets/pets/dragon.webp","tortoise":"assets/pets/tortoise.webp","hatch":"assets/pets/hatch.webp"};
+const petIcon=(id,detail=false)=>PET_ART[id]?`<img class="pet-icon${detail?' pet-icon--detail':''}" src="${PET_ART[id]}" alt="" draggable="false">`:'';
+
+function addPet(id){if(S.pets[id])return false;S.pets[id]={l:1,e:0};if(S.on.length<2)S.on.push(id);modal('A Spirit Pet joins you',`${petIcon(id,true)}<b>${PET[id][0]}</b><p>${PET[id][3]}</p>`);return true}
 
 const N=k=>S.n[k]||0,B=()=>Math.max(S.best||0,S.r),PC=()=>Object.keys(S.pets).length;
 

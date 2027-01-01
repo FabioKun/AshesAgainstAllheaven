@@ -104,7 +104,7 @@ test('baseline parity for legacy state: formulas and gathering', {skip:!process.
 });
 
 const p0Main=process.env.P0_MAIN&&fs.readFileSync(process.env.P0_MAIN,'utf8');
-test('Current game matches P0 across stable IDs, screens, formulas and gameplay actions (except approved art, chapter notifications and combat card relocation)',{skip:!p0Main},()=>{
+test('Current game matches P0 across stable IDs, screens, formulas and gameplay actions (except approved art, chapter notifications and combat card relocation and pet art)',{skip:!p0Main},()=>{
   const base=fixture();
   const normalized=SaveStore.normalize(base,game().run('fresh()'),game().run('saveCatalog()'));
   const pair=(state=normalized)=>[
@@ -117,7 +117,7 @@ test('Current game matches P0 across stable IDs, screens, formulas and gameplay 
   const baselineIcons=JSON.parse(game(storage(),p0Main).run('JSON.stringify(ICO)'));
   const normalizeArt=html=>html.replace(/<img class="item-icon(?: item-icon--detail)?" src="assets\/items\/(\w+)\.webp" alt="" draggable="false">/g,(tag,id)=>{
     assert.ok(Object.hasOwn(baselineIcons,id),id);return baselineIcons[id];
-  }).replace(/<img class="currency-icon" src="assets\/currencies\/(jade|flames|seals|crystals)\.webp" alt="" draggable="false">/g,'');
+  }).replace(/<img class="currency-icon" src="assets\/currencies\/(jade|flames|seals|crystals)\.webp" alt="" draggable="false">/g,'').replace(/<img class="pet-icon(?: pet-icon--detail)?" src="assets\/pets\/(?:parrot|mastiff|crane|fox|dragon|tortoise|hatch)\.webp" alt="" draggable="false">/g,'');
   function same(a,b,step){const next=observe(b),prev=observe(a);next.modal=normalizeArt(next.modal);next.main=normalizeArt(next.main);
     // Only the approved chapter reminder and its Cultivate notification history may differ.
     prev.main=prev.main.replace(/<div class="card"><h3>📖 A chapter is waiting<\/h3><small>[^<]*<\/small><button data-a="play:\d+" >Watch now<\/button><\/div>/g,'');
@@ -230,4 +230,22 @@ test('turn-based hunting and realm-gated Roc are in Activities only; minigame re
   assert.match(g.run('V.act()'),/data-a="mini:hunt" >Hunting/);
   assert.match(g.run('HINT.win'),/Activities/);
   g.run('A.hunt()');assert.match(g.el('modal').innerHTML,/Wild Spirit Beast/);
+});
+
+test('pet artwork uses existing IDs and does not change saves, discovery or actions',()=>{
+  const s=fixture(),g=game(storage({[KEY]:JSON.stringify(s)}));
+  const ids=Object.keys(require('./pet-art-integrity.json'));
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(Object.keys(PET))')),ids);
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(Object.keys(PET_ART))')),ids);
+  assert.match(g.run('V.pet()'),/assets\/pets\/fox\.webp/);
+  assert.doesNotMatch(g.run('V.pet()'),/assets\/pets\/parrot\.webp/);
+  g.run('for(const k in PET)S.pets[k]={l:2,e:1}');
+  const before=g.state(),view=g.run('V.pet()');
+  for(const id of ids){assert.ok(view.includes('assets/pets/'+id+'.webp'));assert.ok(view.includes('data-a="equip:'+id+'"'));assert.ok(view.includes('data-a="feed:'+id+'"'));assert.ok(view.includes('data-a="evo:'+id+'"'))}
+  assert.deepEqual(g.state(),before);
+  g.run('delete S.pets.parrot;addPet("parrot")');
+  assert.match(g.el('modal').innerHTML,/pet-icon--detail.*assets\/pets\/parrot\.webp/);
+  assert.deepEqual(g.state().pets.parrot,{l:1,e:0});
+  assert.equal(g.run('save()'),true);
+  assert.deepEqual(game(g.store).state().pets,g.state().pets);
 });

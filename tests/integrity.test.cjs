@@ -102,3 +102,14 @@ test('all 18 currency and beast runtime assets are exact lossless alpha WebPs; h
     assert.ok(lossless,file);assert.equal(js.includes(file),!entry.staged,file);
   }
 });
+
+test('seven supplied pet icons are exact lossless alpha WebP files',()=>{
+ const pets=require('./pet-art-integrity.json');assert.equal(Object.keys(pets).length,7);
+ for(const [id,entry] of Object.entries(pets)){
+  const file='assets/pets/'+id+'.webp',b=read(file);
+  assert.equal(sha(b),entry.sha256,id);assert.equal(b.length,entry.bytes,id);
+  assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
+  let lossless=false;for(let i=12;i+8<=b.length;){const n=b.readUInt32LE(i+4),k=b.toString('ascii',i,i+4);assert.notEqual(k,'VP8 ',id);if(k==='VP8L'){lossless=true;assert.equal(b[i+8],0x2f);const h=b.readUInt32LE(i+9);assert.equal((h&0x3fff)+1,256);assert.equal(((h>>>14)&0x3fff)+1,256);assert.equal((h>>>28)&1,1)}i+=8+n+(n%2)}
+  assert.ok(lossless);assert.ok(js.includes(file));
+ }
+});
