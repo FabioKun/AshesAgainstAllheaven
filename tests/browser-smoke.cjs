@@ -107,12 +107,15 @@ const assets=[...equipmentIds.map(id=>'assets/equipment/gear_'+id+'.webp'),...st
       // Exercise ownership and feeding via actual mobile Arts controls.
       await page.evaluate(()=>{S.j=500;S.mats.core=1});
       await page.locator('[data-a="tab:tech"]').click();
+      await page.locator('.art-row[data-a="artFocus:mend"]').click();
       await page.locator('[data-a="imprint:mend,core"]').click();
+      await page.locator('.art-row[data-a="artFocus:buffet"]').click();
       await page.locator('[data-a="learn:buffet"]').click();
       await page.locator('[data-a="unlearn:buffet"]').click();
       await page.reload();
       assert.deepEqual(await page.evaluate(()=>[S.learned.buffet,S.tech.includes('buffet'),S.imprint.mend,S.mats.core]),['Jade',false,3,0]);
       await page.locator('[data-a="tab:tech"]').click();
+      await page.locator('.art-row[data-a="artFocus:buffet"]').click();
       await page.locator('[data-a="learn:buffet"]').click();
       await page.locator('[data-a="unlearn:buffet"]').waitFor();
       // Exercise real DOM choices, a combat turn, the live tribulation canvas,

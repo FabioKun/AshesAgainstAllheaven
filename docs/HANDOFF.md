@@ -1,3 +1,7 @@
+# Arts interface and Sprint 2 review
+
+Based on 87c0d8f. Arts uses local filters and expandable details. Initials and equipped markers stand in for the pending P7 icons. Full Qi allows graded core absorption only with a valid Imprint target. Wild Hunt sets a 60-second cooldown on entry and retains the completion cooldown. Admin bypass remains. No shared block lockout or changes to passive defaults. Test equipment changes, full Qi and quitting after a super beast kill.
+
 # Sealed Island playtest corrections
 
 Full stone tiles, explicit boss and start markers, return confirmation and a sticky return control. Empty paths cost one move on discovery and yield nothing. Keep claimed tiles and keys. No save schema changes.

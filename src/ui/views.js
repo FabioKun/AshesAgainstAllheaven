@@ -73,11 +73,45 @@ const viewCult=()=>baseCultivationView().replace(goal(),'');
 
 const viewStory=()=>(S.thirteen?card('Secret Chapter: The Thirteenth Breath',btn('breath','Watch')):'')+mainStoryView();
 
+let artFilter='All',artFocus='',fromSlot=false;
+function actionArtFilter(key){
+  if(['All','Learned','Available','Locked'].includes(key)){artFilter=key;artFocus=''}
+}
+function actionArtFocus(id){
+  const slot=id.startsWith('slot-');
+  if(slot)id=id.slice(5);
+  if(!Object.hasOwn(TECH,id))return;
+  artFocus=artFocus===id&&fromSlot===slot?'':id;
+  fromSlot=slot;
+}
+function artGroup(id){
+  if(S.learned[id])return 'Learned';
+  const [,,items]=IMPRINT[id]||[];
+  const cost=TECH[id][1];
+  return (cost&&S.j>=cost)||(items?.some(k=>m(k)>0&&canImprint(id,k)&&
+    (!['rcore','hcore'].includes(k)||Object.keys(IMPRINT).find(x=>canImprint(x,k))===id)))?'Available':'Locked';
+}
+function artRow(id){
+  const [name,,,,,,r]=TECH[id],known=S.learned[id],rank=skillRank(id);
+  const target=known?(MASTERY_XP[rank]||450):IMPRINT[id]?.[0];
+  const points=(known?S.skillXp[id]:S.imprint[id])||0;
+  const text=known?'Rank '+rank+(S.skillEvo[id]?' · Evolved':S.evolveNext===id?' · Selected':''):
+    target?'Imprint '+Math.floor(100*points/target)+'%':TEMPERED_ART.includes(r)?'Tempering':'Bloodline';
+  const bar=target?`<progress value="${points}" max="${target}" aria-label="${known?'Mastery':'Imprint'}"></progress>`:'';
+  return `<button class="art-row" data-a="artFocus:${id}" aria-expanded="${artFocus===id&&!fromSlot}">
+    <span class="art-mark" aria-hidden="true">${S.tech.includes(id)?'◆':(''+name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span>
+    <span>${name}<small>${text}${S.tech.includes(id)?' · Equipped':''}</small>${bar}</span>
+    <span aria-hidden="true">${artFocus===id&&!fromSlot?'−':'+'}</span></button>`;
+}
+
 function viewTech(){
   const full=S.tech.length>=slots();
   const header=card('Equipped techniques · '+S.tech.length+'/'+slots(),
     '<small>True Phoenix Flame is innate. Slots open at First Severing and False Immortal. Unequip freely. Jade purchases are permanent.</small>'+
-    S.tech.map(id=>btn('unlearn:'+id,'Unequip · '+TECH[id][0])).join(''));
+    '<div class="art-slots">'+Array.from({length:slots()},(_,i)=>{
+      const id=S.tech[i];
+      return id?btn('artFocus:slot-'+id,TECH[id][0]+' · Rank '+skillRank(id)):'<span>Empty</span>';
+    }).join('')+'</div>');
   const blood=card('Bloodline passives · '+S.passives.length+'/2',PASSIVE.map(([id,text],i)=>{
     const on=S.passives.includes(id);
     return '<p><b>'+BL[i]+'</b> · '+text+'</p>'+(S.bl<i?'<small>Requires '+BL[i]+'</small>':
@@ -92,7 +126,7 @@ function viewTech(){
       body+='<p>Origin · '+known+' · Rank '+rank+(S.skillEvo[id]?' · Evolved':'')+'</p>'+
         '<small>'+(rank<5?xp+' / '+MASTERY_XP[rank]+' XP · ':'')+(scalesWithMastery(id)?'+'+Math.round((skillPower(id)-1)*100)+'% damage or healing':'Block stays fixed · no evolution bonus')+'</small>';
       if(readyToEvolve(id))body+=btn('evolve:'+id,S.evolveNext===id?'Selected · Cancel evolution':'Select for next evolution');
-      if(!equipped)body+=btn('learn:'+id,full?'All slots filled':'Equip',full);
+      if(equipped)body+=btn('unlearn:'+id,'Unequip free');else body+=btn('learn:'+id,full?'All slots filled':'Equip',full);
     }else if(IMPRINT[id]){
       const [need,targets,items]=IMPRINT[id],points=S.imprint[id]||0;
       body+='<p>Imprint · '+points+' / '+need+gate+'</p><progress style="width:100%" value="'+points+'" max="'+need+'"></progress>'+
@@ -110,10 +144,16 @@ function viewTech(){
     return card((equipped?'◆ ':'')+name,body);
   }
   const ids=Object.keys(TECH);
-  return header+card('Mastery','<small>Use techniques and win to earn XP. Select one Rank 5 technique to evolve at your next breakthrough tribulation or Island Dragon victory.</small>')+
-    [...S.tech,...ids.filter(k=>S.learned[k]&&!S.tech.includes(k))].map(technique).join('')+
-    blood+card('Discover arts','<small>Finish Wild Hunt rounds for Imprint. Bag absorption advances the first unfinished matching art.</small>')+
-    ids.filter(k=>!S.learned[k]).map(technique).join('');
+  const shown=ids.filter(id=>artFilter==='All'||artGroup(id)===artFilter);
+  const filters=['All','Learned','Available','Locked'].map(key=>
+    `<button data-a="artFilter:${key}" aria-pressed="${artFilter===key}">${key}</button>`).join('');
+  const list=shown.map(id=>artRow(id)+(artFocus===id&&!fromSlot?technique(id):'')).join('');
+  return '<section class="arts">'+header+(artFocus&&fromSlot?technique(artFocus):'')+
+    '<details class="art-blood"><summary>Bloodline passives · '+S.passives.length+'/2</summary>'+blood+'</details>'+
+    '<div class="art-filters">'+filters+'</div>'+
+    (artFilter==='Available'?'<small>Affordable now or ready for a material you own. Some arts also require a realm milestone.</small>':'')+
+    (list||'<p>No matching techniques. Try All.</p>')+
+    '<details><summary>How to progress</summary><p>Finish Wild Hunt rounds for Imprint. Bag absorption advances the first unfinished matching art, even at full Qi. Use techniques and win to earn mastery. Select a Rank 5 attack or heal to evolve before a breakthrough tribulation or Island Dragon victory.</p></details></section>';
 }
 
 const viewInfo=()=>goal()+infoWithFinger();

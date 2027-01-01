@@ -16,11 +16,14 @@ const actionCat=c=>{cat=c};
 
 function basicLoot(){const got=[],add=k=>{some(k);got.push(MAT[k])};add('core');if(R()<.2)add('rcore');if(S.r>=19&&R()<.05)add('hcore');if(R()<.08)add('bag');if(R()<.1){S.pills.ward++;got.push('Warding Pill')}return got.join(', ')}
 
-const actionUse=k=>{if(!m(k))return;if(k=='bag'){S.mats.bag--;const j=300*jmul(),got=[jf(j)];S.j+=j;for(let i=0;i<3;i++){const x=Object.keys(MAT)[R()*8|0];S.mats[x]=m(x)+3;got.push(MAT[x]+' ×3')}if(R()<.15){S.seals+=5;got.push('5 Fate Seals')}return modal('Bag of Holding',got.join('<br>'))}if(S.q>=cost())return float('Qi is already full');S.mats[k]--;absorbImprint(k);S.q=Math.min(cost(),S.q+rate()*(k=='hcore'?900:180))};
+const actionUse=k=>{if(!m(k))return;if(k=='bag'){S.mats.bag--;const j=300*jmul(),got=[jf(j)];S.j+=j;for(let i=0;i<3;i++){const x=Object.keys(MAT)[R()*8|0];S.mats[x]=m(x)+3;got.push(MAT[x]+' ×3')}if(R()<.15){S.seals+=5;got.push('5 Fate Seals')}return modal('Bag of Holding',got.join('<br>'))}if(S.q>=cost()){
+  if(!['rcore','hcore'].includes(k)||!Object.keys(IMPRINT).some(id=>canImprint(id,k)))return float('Qi is already full');
+  S.mats[k]--;absorbImprint(k);return;
+}S.mats[k]--;absorbImprint(k);S.q=Math.min(cost(),S.q+rate()*(k=='hcore'?900:180))};
 
 const actionClaim=id=>{const f=FEAT.find(x=>x[1]==id),k=+S.claimed[id]||0,t=tiers(f)[k];if(!t||f[4]()<t)return;S.claimed[id]=k+1;S.seals+=f[6]*(k+1);S.crystals+=f[7]*(k+1);float('Feat claimed',15,30)};
 
-const actionItem=k=>modal(iname(k),`<div class="big">${itemIcon(k,true)}</div><p>You hold ${fmt(qty(k))}.</p>`,[...(k=='qi'?[['Swallow',()=>A.useqi()]]:['bag','rcore','hcore'].includes(k)?[[k=='bag'?'Open':'Absorb',()=>A.use(k)]]:[]),['Close']]);
+const actionItem=k=>modal(iname(k),`<div class="big">${itemIcon(k,true)}</div><p>You hold ${fmt(qty(k))}.</p>`,[...(k=='qi'?[['Swallow',()=>A.useqi()]]:['bag','rcore','hcore'].includes(k)?[[k=='bag'?'Open':S.q>=cost()&&Object.keys(IMPRINT).some(id=>canImprint(id,k))?'Absorb for Imprint only':'Absorb',()=>A.use(k)]]:[]),['Close']]);
 
 function fx4(k){return setSum(k,1)}
 
