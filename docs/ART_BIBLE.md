@@ -45,3 +45,8 @@ Export PNG masters at 1024 × 1024, runtime lossless 256 × 256 WebP with meanin
 - Five supplied opaque 1536 × 864 (16:9) WebP files, exact bytes, 1,627,588 bytes total. Matching PNG masters remain in original ZIP outside runtime. No cropping, new text, embedded images or save data.
 - Presentation keys in src/ui/phoenix.js STORY_ART: `ch01_breakfast`, `ch02_chase`, `ch03_fall`, `ch04_marsh`, `ch04_forest`, corresponding to assets/story/<key>.webp. Story cards contain only chapter titles, availability and actions; no illustration previews (owner requested). Story modal displays the matching first-person illustration; Chapter 4 entry uses the original backdrop until the player chooses a route. Existing tale node identity selects branch art, including completion; no saved route field. Later chapters retain existing backdrops.
 - Manuscript unchanged. Exact hashes and sizes in tests/story-art-integrity.json.
+
+## P5 — Equipment
+- 50 distinct lossless WebPs with alpha, 256 × 256, 2,671,008 bytes total. Supplied files are unchanged. The 1024 × 1024 RGBA masters and MANIFEST.txt remain in ashes_p5_equipment.zip.
+- The zero-based GEAR index determines assets/equipment/gear_00.webp through gear_49.webp. Indices 00–47 cover eight six-piece sets. 48 is Sky-Splitting First Feather and 49 is Allheaven’s Fallen Eye. Keep catalog order stable.
+- Use equipmentIcon in src/systems/items.js for stored and equipped pieces, details, forge results and discovered Compendium entries. Grade borders and rarity labels stay separate. Undiscovered entries retain ???. File hashes, names and sizes are in tests/equipment-art-integrity.json.

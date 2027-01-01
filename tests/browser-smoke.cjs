@@ -11,7 +11,8 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
 const itemIds=Object.keys(require('./item-art-integrity.json'));
 const petIds=Object.keys(require('./pet-art-integrity.json'));
 const storyIds=Object.keys(require('./story-art-integrity.json'));
-const assets=[...storyIds.map(id=>'assets/story/'+id+'.webp'),...petIds.map(id=>'assets/pets/'+id+'.webp'),...Object.keys(require('./baseline-integrity.json').assets),...itemIds.map(id=>'assets/items/'+id+'.webp'),...Object.keys(require('./currency-beast-art-integrity.json'))];
+const equipmentIds=Object.keys(require('./equipment-art-integrity.json')).sort();
+const assets=[...equipmentIds.map(id=>'assets/equipment/gear_'+id+'.webp'),...storyIds.map(id=>'assets/story/'+id+'.webp'),...petIds.map(id=>'assets/pets/'+id+'.webp'),...Object.keys(require('./baseline-integrity.json').assets),...itemIds.map(id=>'assets/items/'+id+'.webp'),...Object.keys(require('./currency-beast-art-integrity.json'))];
 (async()=>{
   const server=http.createServer(async(req,res)=>{
     const prefix='/game/';
@@ -57,6 +58,24 @@ const assets=[...storyIds.map(id=>'assets/story/'+id+'.webp'),...petIds.map(id=>
       assert.equal(await page.locator('#modal h2').innerText(),'Wild Spirit Beast');
       await page.getByRole('button',{name:'Flee',exact:true}).click();
       await page.locator('#modal').waitFor({state:'hidden'});
+      // Exercise the existing forge and inventory in this disposable browser profile.
+      await page.evaluate(()=>{S.j=800});
+      await page.locator('[data-a="tab:gear"]').click();
+      await page.locator('[data-a="draw:1"]').click();
+      const gearPath=await page.evaluate(()=>'assets/equipment/gear_'+String(S.gear[0].i).padStart(2,'0')+'.webp');
+      assert.equal(await page.locator('#modal .gear-icon--inline').getAttribute('src'),gearPath);
+      await page.locator('#modal button').first().click();
+      const gearButton=page.locator('#main [data-a^="gitem:"]').first();
+      await gearButton.waitFor();
+      assert.equal(await gearButton.locator('img').getAttribute('src'),gearPath);
+      await gearButton.click();
+      const detail=page.locator('#modal .gear-icon--detail');
+      assert.equal(await detail.getAttribute('src'),gearPath);
+      assert.deepEqual(await detail.evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight]}),[256,256]);
+      await page.getByRole('button',{name:'Equip',exact:true}).click();
+      await page.getByRole('button',{name:'Unequip',exact:true}).waitFor();
+      await page.reload();
+      assert.equal(await page.evaluate(()=>Object.values(S.eq).includes(S.gear[0].id)),true);
       // Verify all live hunt sprites decode and use canvas drawing instead of emoji.
       assert.equal(await page.evaluate(async()=>{loadHuntImages();await Promise.all(Object.values(huntImages).map(i=>i.decode()));let draws=0;const ctx={drawImage(){draws++},fillText(){throw Error('Missing hunt sprite')}};for(const s of [...GAME,...BIG.map(b=>[b[0],'fly',2.4,'hcore',76])])drawHuntBeast(ctx,{s,x:150,y:100});return draws}),10);
       assert.equal(await page.locator('#jade .currency-icon').count(),1);

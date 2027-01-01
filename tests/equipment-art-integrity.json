@@ -1,0 +1,252 @@
+{
+  "00": {
+    "name": "Herder’s Reed Whip",
+    "sha256": "525d27f596ae940f96c6655660c1c4719aea10388289caef803865ecaa03e9de",
+    "bytes": 68356
+  },
+  "01": {
+    "name": "Woven Nest Vest",
+    "sha256": "1e2435b90651f69d35e80878a646b91930e680aa66dfe42844a2bf6f5b4b1fe2",
+    "bytes": 53954
+  },
+  "02": {
+    "name": "Twig Circlet",
+    "sha256": "e078d1b601d90a641cbff855eedc19e2765094072d3d89fcba5f8860350d4de5",
+    "bytes": 26552
+  },
+  "03": {
+    "name": "Copper Leg Band",
+    "sha256": "41ba5de153aebdfd5560954b5664f6a3086b94dc360879f165d6efc372717c34",
+    "bytes": 35842
+  },
+  "04": {
+    "name": "Spirit Bell",
+    "sha256": "b440eff55c8d6d66b1b58bab21b87f975e094f436208f9007b1a193ef9f2dcd8",
+    "bytes": 41124
+  },
+  "05": {
+    "name": "Beast Bag",
+    "sha256": "fdc0aa163f5bd460ca4fefe4d72f672e8969312ebd13440a81e505723551213f",
+    "bytes": 54178
+  },
+  "06": {
+    "name": "River Stone Beak Guard",
+    "sha256": "5acfc8765baead758522225e372215b0a279444ddb020e1b56f045cfbc600fc4",
+    "bytes": 35876
+  },
+  "07": {
+    "name": "Turtle Shell Plate",
+    "sha256": "876756a0d6b957376ba4b625c096d101d39e1986fd8e2a2c68e5128102bfceb4",
+    "bytes": 55146
+  },
+  "08": {
+    "name": "Cracked Eggshell Helm",
+    "sha256": "41f09b2b91384c581c69cc9e85d4651b1e42cccd8f866451323fd6d1a7e223b8",
+    "bytes": 38518
+  },
+  "09": {
+    "name": "Iron Anklet",
+    "sha256": "ee4302a752d634949f25d52ce43ac106af8d50243624ce5d0b16d21f9a505740",
+    "bytes": 31402
+  },
+  "10": {
+    "name": "Stone Ward Slip",
+    "sha256": "2e3b5401d479d275fafaf4686636b4ad584f64a02e126dd7d59b624701709984",
+    "bytes": 50214
+  },
+  "11": {
+    "name": "Little Mountain Seal",
+    "sha256": "1efb18378bd690df56af2bb4ae76d30ac6d0e881a0707372064533bc58fb90b0",
+    "bytes": 54280
+  },
+  "12": {
+    "name": "Viper Fang Talons",
+    "sha256": "4d2b190f3b6586b407673afabd3586ff3f994a2c94e1371c6d213864a1a59576",
+    "bytes": 46944
+  },
+  "13": {
+    "name": "Toadskin Mantle",
+    "sha256": "fa4484972de597a58216dedd47c55692e38299210d3f3c9e3fba4849aea0c0c2",
+    "bytes": 58270
+  },
+  "14": {
+    "name": "Nightshade Crest",
+    "sha256": "4375cf07800caa2999eec43a5db16135e07416e177f1fbf5f84ef572ee16484e",
+    "bytes": 43996
+  },
+  "15": {
+    "name": "Scorpion Loop",
+    "sha256": "2a0f872351448346474400d59c729fd5dc13a3ea4b6d054754f0f9ad25c86038",
+    "bytes": 44754
+  },
+  "16": {
+    "name": "Miasma Banner",
+    "sha256": "1facee66a709b49a80d7e7d2d39d30e4f29caeec2378b7f032af905075b604d5",
+    "bytes": 48472
+  },
+  "17": {
+    "name": "Venom Gourd",
+    "sha256": "6015f6571a3f9e5d0a76eb0a9f852e4bcc50ba72e138e23d7ac7bcc5b7fbcc1d",
+    "bytes": 33400
+  },
+  "18": {
+    "name": "Array Flag Spear",
+    "sha256": "59400f0f68683bd5112e27814eb76ecc1d2d42d7dc6ef659b978f2ae0a0362a7",
+    "bytes": 35150
+  },
+  "19": {
+    "name": "Eight Trigram Vest",
+    "sha256": "3cc9a14af0e3591b280b20fb0cdde632bbcfc8076985728d66a5944bb56cc68a",
+    "bytes": 53602
+  },
+  "20": {
+    "name": "Compass Crown",
+    "sha256": "a86e637bb3a61fc308b908d00422aff35fa4fcbefe9f07e9e8dc9424a6f32e85",
+    "bytes": 47896
+  },
+  "21": {
+    "name": "Node Ring",
+    "sha256": "4c9f794fb76b21207fead6cb8ed999fe5c7feaf315be2df7adca50a722e26f43",
+    "bytes": 45662
+  },
+  "22": {
+    "name": "Thunder Array Slip",
+    "sha256": "0bb53717da9c7ba8dd335492396aba03933749d3b8b334deb2e6d1ee198777e8",
+    "bytes": 44002
+  },
+  "23": {
+    "name": "Nest Compass",
+    "sha256": "462c3e44e30db6df04b8952e3c71885f63dbd55a54cacba2aef01675e8ee30e7",
+    "bytes": 73792
+  },
+  "24": {
+    "name": "Flying Sword Feathers",
+    "sha256": "93faa168fba6995fb4ac27fb3bdf33fcad2643e821bd75e5cf25aeabb3863d21",
+    "bytes": 67586
+  },
+  "25": {
+    "name": "Azure Scale Harness",
+    "sha256": "2044191b0a58c117b890aebb73c284e4e69a6f41399268c998d584335e63251d",
+    "bytes": 61980
+  },
+  "26": {
+    "name": "Sword Intent Diadem",
+    "sha256": "1ef7d17d925cd36aeb04ccd1319bb3f62ebe89b045b7a46ed600779a9bad6f4e",
+    "bytes": 47384
+  },
+  "27": {
+    "name": "Edge-Honing Ring",
+    "sha256": "7b5bed09249dd91a8e8f576da55ead495e5bea8c37dac168b2a75e353e15c704",
+    "bytes": 48472
+  },
+  "28": {
+    "name": "Sword Heart Slip",
+    "sha256": "54b59fd2f4c8b3dc172978fb2173eeedef9b47456eb0ed77b02d7510e63160aa",
+    "bytes": 44656
+  },
+  "29": {
+    "name": "Ten Thousand Sword Sheath",
+    "sha256": "a89868c74c16a3cf0fc52434fe85c58ece15c5d7bdeabb40fb41a9f43cb069ef",
+    "bytes": 49636
+  },
+  "30": {
+    "name": "Bone Flute",
+    "sha256": "9d60d3ed2ce720e7feb41e573324b15740e5d8f85bf24694982d682d6b683537",
+    "bytes": 43842
+  },
+  "31": {
+    "name": "Mourning Silk Cape",
+    "sha256": "853e01947fb75a2f1d60e7ccb240c15f969ced3bf4f1befd452691a604468de0",
+    "bytes": 59974
+  },
+  "32": {
+    "name": "Dreamweaver Tiara",
+    "sha256": "a5bd2e28406f918e2c486975ff02d2d7554a108e2c8f636c13c2a46207744df0",
+    "bytes": 52244
+  },
+  "33": {
+    "name": "Echo Bangle",
+    "sha256": "ca6685813220b947700b6669c9e0a02027fff814656bfc7684e16a6a87b9e3f0",
+    "bytes": 49618
+  },
+  "34": {
+    "name": "Soul-Calling Slip",
+    "sha256": "815d2c3162bbd7387050e6a3af5de017bcc7f12e9b72a5fd5a55f4b526f72a10",
+    "bytes": 36136
+  },
+  "35": {
+    "name": "Ever-Burning Soul Lantern",
+    "sha256": "7b62eddbdafbeefc7a8652cbf232e44b20b8a23fab14d2673b3daaaa84b94e84",
+    "bytes": 39662
+  },
+  "36": {
+    "name": "Golden Crow Talons",
+    "sha256": "dc41587ae775dd420198b6d157498e92653fc6c00df38068be6cbd255cfea05e",
+    "bytes": 64668
+  },
+  "37": {
+    "name": "Vermilion Furnace Mail",
+    "sha256": "4f7aba581ed9440d3a9ec90fd66195c84173e1f7126fb94163dd96a6ba620c1a",
+    "bytes": 78038
+  },
+  "38": {
+    "name": "Fire Crown Feather",
+    "sha256": "97c5de97c42f92cfce9788d7a1b123f7e78b6540d9f8577dd95e5234fc5dda5f",
+    "bytes": 62924
+  },
+  "39": {
+    "name": "Solar Halo Ring",
+    "sha256": "5e50ff10e108e750c9066ba6b75db3455dfd2e9af1627d11c2fef37c13760d35",
+    "bytes": 75498
+  },
+  "40": {
+    "name": "Nine Suns Slip",
+    "sha256": "d8aec4de332a421a271133543833f904a05e8b69e6b4bb4645af89dae50f954d",
+    "bytes": 48050
+  },
+  "41": {
+    "name": "Heart of the Furnace",
+    "sha256": "31c2fc8ff743daf666a7e23daf5ec4791885888a9670117905a1bdc27a5d03c7",
+    "bytes": 82280
+  },
+  "42": {
+    "name": "Soul-Reaping Beak",
+    "sha256": "68b66c08123874ffa8fc2e6f9452508d61f683433c4405a1212953b09015d0c3",
+    "bytes": 36956
+  },
+  "43": {
+    "name": "Blood River Shroud",
+    "sha256": "d5b4ad4ca464aa2a9ea7d4fd2590d4f04ba940431a6259595af95235b66eef6a",
+    "bytes": 69314
+  },
+  "44": {
+    "name": "Horned Demon Mask",
+    "sha256": "37d95d374d8283d973cb7935ae54576785d2e21a73c15be32ae51c2218c7af8c",
+    "bytes": 62748
+  },
+  "45": {
+    "name": "Shackle of Sins",
+    "sha256": "557c02105ecfd951e08770450d6db50f1ff9ca78f8b3b24b7dc23ed84f2fb298",
+    "bytes": 57116
+  },
+  "46": {
+    "name": "Hundred Ghost Banner",
+    "sha256": "bc83235f9304e629f426eec98e867f59000c0d24fa286c55c22cc8f317a14c17",
+    "bytes": 59928
+  },
+  "47": {
+    "name": "Bottomless Blood Cauldron",
+    "sha256": "8a0717c0d059d8b18d488610b208ffa95dc2160cb7fda1e6b3896c14d8a73c3e",
+    "bytes": 60990
+  },
+  "48": {
+    "name": "Sky-Splitting First Feather",
+    "sha256": "57a46dfeb5f1d1e07695643c52f6d29e83854a1f64e2d5015124908e51b453e5",
+    "bytes": 95876
+  },
+  "49": {
+    "name": "Allheaven’s Fallen Eye",
+    "sha256": "9f2b9bf96604a302b17de7d596194d0e5971cebfb0d3bf4fe9b9b7f1573a5182",
+    "bytes": 94050
+  }
+}

@@ -1,3 +1,10 @@
+# P5 — Equipment artwork
+
+- Development branch art/p5-equipment based on Sprint 2 (5a41ea1). No merge to main. Presentation only. Preserve story, GEAR order, grade and rarity rolls, gear stats, inventory IDs and phoenix-ash-v1.
+- Validated all 101 archive entries, 50 index mappings, transparency, dimensions, lossless encoding and agreement with resized PNG masters. See ART_BIBLE.md. The original bundle retains the PNG masters.
+- Regression checks cover all gear indices, four rarities, hidden discoveries, save reload and browser forge/equip flow. Check label fit on a narrow physical device before release.
+- Gemini works offline. Recommend P6 Sealed Island next, with existing tile meanings and no new mechanics. Keep P7 on hold until skill art direction is approved.
+
 # Sprint 2 — Arts development preview
 
 - Based on 710b7e4. Development only. Keep main, narrative and artwork intact. The notes below this section are historical.
