@@ -18,7 +18,7 @@ function baseMinigameReward(a,score){endGame();const A_=ACT[a],n=score*2,j=8*sco
 
 function minigameWood(){let s=100,tries=0,hit=0;game('Spirit Wood',`<p id="info">Chop when the shrinking ring meets the red ring.</p><svg viewBox="-60 -60 120 120" width="170"><circle r="20" fill="none" stroke="#a82d22" stroke-width="8"/><circle id="ring" fill="none" stroke="currentColor" stroke-width="3"/></svg>${big('Chop')}`,()=>{tick_(20,()=>{s-=1.3+tries*.2+stg()*.12;if(s<0)s=100;$('ring').setAttribute('r',s*.55)});$('go').onpointerdown=()=>{const ok=Math.abs(s*.55-20)<6;if(ok)hit++;if(++tries==5)return finish('wood',hit);s=100;$('info').textContent=`${ok?'Clean cut!':'Bark flies.'} ${5-tries} swings left.`}})}
 
-const actionMini=k=>{if(cleared()<LOCK[k]||(!S.admin&&Date.now()<(S.cd['g_'+k]||0)))return;MINI[k]()};
+const actionMini=k=>{if(cleared()<LOCK[k]||(!S.admin&&Date.now()<(S.cd['g_'+k]||0)))return;if(k==="hunt"){S.cd.g_hunt=Date.now()+60000;save()}MINI[k]()};
 
 function prov(){const now=Date.now();if(S.prov==null){S.prov=10;S.pt=now}const k=Math.floor((now-S.pt)/3e5);if(k){S.prov=Math.min(10,S.prov+k);S.pt+=k*3e5}return S.admin?99:S.prov}
 

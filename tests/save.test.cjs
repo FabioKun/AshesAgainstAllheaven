@@ -151,7 +151,7 @@ test('Current game matches P0 across stable IDs, screens, formulas and gameplay 
       finger:1,thirteen:1,sky:2,mates:{0:3,2:3},ql:{gu:3},fav:'gu',pills:{qi:3,ward:5,treat:3},
       mats:{core:10,branch:20,grass:30,koi:20},aff:{gu:30,wang:20,fat:10,xu:30,s20:15,s21:20}});
     same(a,b,'boot realm '+realm);
-    const catalog='JSON.stringify({actions:Object.keys(A).filter(k=>!["passive","imprint","evolve"].includes(k)),views:Object.keys(V),mini:Object.keys(MINI),NAMES,TRIB,BL,MAT,ACT,PILL,PET,GF,TAL,NPC,STORY,ROOT,BODY,EL,ORIGIN,RELIC,SECRET,SECT,PLUME,ACC,LOOK,NEED,TECH,FEAT,TIER,BOOK,TALE,EVENTS,SETS,GEAR,SLOT,GRADE,RAR,SUB,FINGER,LINE,MATE,REQ,UNLOCK,ICO:Object.keys(ICO),IMG,PIC,SCENE})';
+    const catalog='JSON.stringify({actions:Object.keys(A).filter(k=>!["passive","imprint","evolve","artFocus","artFilter"].includes(k)),views:Object.keys(V),mini:Object.keys(MINI),NAMES,TRIB,BL,MAT,ACT,PILL,PET,GF,TAL,NPC,STORY,ROOT,BODY,EL,ORIGIN,RELIC,SECRET,SECT,PLUME,ACC,LOOK,NEED,TECH,FEAT,TIER,BOOK,TALE,EVENTS,SETS,GEAR,SLOT,GRADE,RAR,SUB,FINGER,LINE,MATE,REQ,UNLOCK,ICO:Object.keys(ICO),IMG,PIC,SCENE})';
     assert.equal(b.run(catalog),a.run(catalog),'catalog indices and text '+realm);
     const formulas='JSON.stringify({bonus:["qi","jade","ward","speed","atk","crit","yield","life","poison"].map(bonus),rate:rate(),cost:cost(),ward:ward(),jmul:jmul(),st:st(),slots:slots(),dur:dur("hunt"),art:bird(dl(),S.bl,S.r)})';
     assert.equal(b.run(formulas),a.run(formulas),'formulas and art '+realm);
@@ -323,9 +323,9 @@ test('hunter commits once, with real species, catalysts and realm gates',()=>{
   g.run('h.finish();h.finish();S.mats={core:10,rcore:2,hcore:1};S.q=cost();A.use("rcore")');
   assert.equal(g.state().imprint.dive,20);
   assert.equal(g.state().imprint.buffet,4);
-  assert.equal(g.state().mats.rcore,2);
+  assert.equal(g.state().mats.rcore,1);
   g.run('S.q=0;A.use("rcore");S.q=0;A.use("hcore");for(let i=0;i<10;i++)A.imprint("buffet,core");A.imprint("dive,core")');
-  assert.equal(g.state().imprint.shroud,10);
+  assert.equal(g.state().imprint.shroud,20);
   assert.equal(g.state().imprint.dive,45);
   assert.equal(g.state().mats.core,3);
   assert.equal(g.state().learned.buffet,'Imprint');
@@ -491,4 +491,27 @@ test('empty paths award nothing and entrance restores the run without clearing d
   assert.deepEqual([a.pos,a.hp,a.moves,a.keys,a.c[44]],[50,1,12,2,1]);
   g.run('A.step(44)');
   assert.equal(g.state().isl.moves,12);
+});
+
+test('full Qi spends a graded core only if a matching imprint can advance',()=>{
+ const g=game();
+ g.run('S.q=cost();S.mats.hcore=2;A.use("hcore")');
+ assert.equal(g.state().imprint.dive,25);
+ assert.equal(g.run('S.q===cost()'),true);
+ g.run('for(const k of Object.keys(IMPRINT))addImprint(k,100);A.use("hcore")');
+ assert.equal(g.state().mats.hcore,1);
+});
+test('quitting Wild Hunt after a super kill cannot restart the round',()=>{
+ const g=game();g.setRandom(0);
+ g.run('S.done=3;let starts=0;tick_=()=>starts++;$("cv").getBoundingClientRect=()=>({left:0,top:0,width:300,height:260});A.mini("hunt");for(let i=0;i<4;i++)$("cv").onpointerdown({clientX:0,clientY:60});A.m(0);A.mini("hunt")');
+ assert.equal(g.run('starts'),1);
+ assert.equal(g.state().seals,20);
+ assert.equal(JSON.parse(g.store.getItem(KEY)).cd.g_hunt,now+60000);
+ assert.deepEqual(g.state().imprint,{});
+});
+test('Arts filters, focus and details stay out of save state',()=>{
+ const g=game();g.run('S.j=500');const before=g.state();
+ assert.match(g.run('A.artFilter("Available");A.artFocus("buffet");viewTech()'),/learn:buffet/);
+ assert.doesNotMatch(g.run('A.artFilter("Locked");viewTech()'),/artFocus:buffet/);
+ assert.deepEqual(g.state(),before);
 });

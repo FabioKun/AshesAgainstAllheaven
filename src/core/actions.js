@@ -47,6 +47,8 @@ const A={
   defect:actionDefect,
   look:actionLook,
   crystal:actionCrystal,
+  artFilter:actionArtFilter,
+  artFocus:actionArtFocus,
   learn:actionLearn,
   passive:actionPassive,
   imprint:actionImprint,
