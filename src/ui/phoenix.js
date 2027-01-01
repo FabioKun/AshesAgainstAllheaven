@@ -131,5 +131,4 @@ const STORY_ART={
  ch04_forest:['assets/story/ch04_forest.webp','Hidden in the forest']
 };
 const storySceneKey=(n,node)=>n===1?'ch01_breakfast':n===2?'ch02_chase':n===3?'ch03_fall':n===4?(node===marsh||node===marshOut?'ch04_marsh':node===woods||node===woodOut?'ch04_forest':null):null;
-const storyIllustration=(id,preview=false)=>STORY_ART[id]?`<img class="story-cinema ${preview?'story-cinema--preview':'story-cinema--scene'}" src="${STORY_ART[id][0]}" alt="${STORY_ART[id][1]}" width="1536" height="864"${preview?' loading="lazy"':''}>`:'';
-const storyPreview=n=>{const ids=n===4?['ch04_marsh','ch04_forest']:[storySceneKey(n)];return ids[0]?`<div class="story-previews${n===4?' story-previews--routes':''}">${ids.map(id=>storyIllustration(id,true)).join('')}</div>`:''};
+const storyIllustration=id=>STORY_ART[id]?`<img class="story-cinema story-cinema--scene" src="${STORY_ART[id][0]}" alt="${STORY_ART[id][1]}" width="1536" height="864">`:'';

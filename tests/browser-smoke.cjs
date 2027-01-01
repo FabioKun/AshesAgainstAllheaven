@@ -68,6 +68,9 @@ const assets=[...storyIds.map(id=>'assets/story/'+id+'.webp'),...petIds.map(id=>
       assert.equal(await page.evaluate(()=>S.ch.name),'Browser Smoke');
       // Exercise real DOM choices, a combat turn, the live tribulation canvas,
       // and the Admin backup/restore flow in this isolated test context.
+      await page.locator('[data-a="tab:story"]').click();
+      await page.locator('#main [data-a="intro"]').waitFor();
+      assert.equal(await page.locator('#main img[src^="assets/story/"]').count(),0);
       await page.evaluate(()=>play(2));
       assert.equal(await page.locator('#modal .story-cinema').getAttribute('src'),'assets/story/ch02_chase.webp');
       await page.getByRole('button',{name:'Roll around between the vulture’s legs',exact:true}).click();
