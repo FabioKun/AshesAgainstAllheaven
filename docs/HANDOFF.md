@@ -1,3 +1,7 @@
+# P6 — Sealed Island artwork
+
+Development branch art/p6-island based on d12f91e. Ten sprites replace the map symbols only. Tile IDs, movement, rewards, combat, phoenix-ash-v1 and story stay unchanged. Archive CRC, alpha, dimensions and resized master agreement verified. Reviewed at 36 px on both tile colours. Check the key and fiend on physical phones. Regression tests cover grid state and browser decoding. P7 remains paused.
+
 # P5 — Equipment artwork
 
 - Development branch art/p5-equipment based on Sprint 2 (5a41ea1). No merge to main. Presentation only. Preserve story, GEAR order, grade and rarity rolls, gear stats, inventory IDs and phoenix-ash-v1.

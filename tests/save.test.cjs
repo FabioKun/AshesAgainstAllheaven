@@ -117,7 +117,8 @@ test('Current game matches P0 across stable IDs, screens, formulas and gameplay 
   // Normalize only the approved item-image tags back to P0's exact emoji.
   const baselineIcons=JSON.parse(game(storage(),p0Main).run('JSON.stringify(ICO)'));
   const slotIcons=JSON.parse(game(storage(),p0Main).run('JSON.stringify(GEAR.map(t=>SLOT[t.slot][3]))'));
-  const normalizeArt=html=>html.replace(/<img class="gear-icon gear-icon--tile" src="assets\/equipment\/gear_(\d\d)\.webp" alt="" draggable="false">/g,(_,id)=>slotIcons[Number(id)]).replace(/<img class="item-icon(?: item-icon--detail)?" src="assets\/items\/(\w+)\.webp" alt="" draggable="false">/g,(tag,id)=>{
+  const oldTiles=JSON.parse(game(storage(),p0Main).run('JSON.stringify(IC)'));
+  const normalizeArt=html=>html.replace(/<img class="island-sprite" src="assets\/island\/tiles\/tile_0(\d)\.webp" [^>]+>/g,(_,k)=>oldTiles[k]).replace(/<img class="gear-icon gear-icon--tile" src="assets\/equipment\/gear_(\d\d)\.webp" alt="" draggable="false">/g,(_,id)=>slotIcons[Number(id)]).replace(/<img class="item-icon(?: item-icon--detail)?" src="assets\/items\/(\w+)\.webp" alt="" draggable="false">/g,(tag,id)=>{
     assert.ok(Object.hasOwn(baselineIcons,id),id);return baselineIcons[id];
   }).replace(/<img class="currency-icon" src="assets\/currencies\/(jade|flames|seals|crystals)\.webp" alt="" draggable="false">/g,'').replace(/<img class="pet-icon(?: pet-icon--detail)?" src="assets\/pets\/(?:parrot|mastiff|crane|fox|dragon|tortoise|hatch)\.webp" alt="" draggable="false">/g,'');
   function same(a,b,step){const next=observe(b),prev=observe(a);next.modal=normalizeArt(next.modal);next.main=normalizeArt(next.main);
@@ -450,4 +451,20 @@ test('all equipment indices map to supplied icons regardless of rarity, level or
   const loaded=game(g.store).state();
   assert.deepEqual(loaded.gear,before.gear);
   assert.deepEqual(loaded.eq,before.eq);
+});
+
+test('Sealed Island sprites retain all tile IDs, claimed spaces and phoenix position',()=>{
+  const g=game(),hashes=require('./island-art-integrity.json');
+  g.run('const map=isle();map.t=Array.from({length:54},(_,i)=>i%10);map.c={11:1,50:1}');
+  const before=g.state(),html=g.run('viewIsle()');
+  assert.equal((html.match(/class="island-sprite"/g)||[]).length,52);
+  for(let i=0;i<10;i++){
+    const src='assets/island/tiles/tile_0'+i+'.webp';
+    const raw=fs.readFileSync(path.join(root,src));
+    assert.equal(require('node:crypto').createHash('sha256').update(raw).digest('hex'),hashes[i]);
+    assert.ok(html.split('data-a="step:'+i+'"')[1].split('</button>')[0].includes(src));
+  }
+  assert.match(html,/data-a="step:11"[^>]*><\/button>/);
+  assert.match(html,/data-a="step:50"[^>]*><svg/);
+  assert.deepEqual(g.state(),before);
 });

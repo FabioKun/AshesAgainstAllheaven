@@ -50,3 +50,6 @@ Export PNG masters at 1024 × 1024, runtime lossless 256 × 256 WebP with meanin
 - 50 distinct lossless WebPs with alpha, 256 × 256, 2,671,008 bytes total. Supplied files are unchanged. The 1024 × 1024 RGBA masters and MANIFEST.txt remain in ashes_p5_equipment.zip.
 - The zero-based GEAR index determines assets/equipment/gear_00.webp through gear_49.webp. Indices 00–47 cover eight six-piece sets. 48 is Sky-Splitting First Feather and 49 is Allheaven’s Fallen Eye. Keep catalog order stable.
 - Use equipmentIcon in src/systems/items.js for stored and equipped pieces, details, forge results and discovered Compendium entries. Grade borders and rarity labels stay separate. Undiscovered entries retain ???. File hashes, names and sizes are in tests/equipment-art-integrity.json.
+
+## P6 — Sealed Island
+Ten original 256 × 256 transparent lossless WebPs under assets/island/tiles/, tile_00.webp through tile_09.webp. In tile ID order they depict a stone path, chest, fiend, cage, crystals, rock, dragon, key, hot spring and scroll. PNG masters remain in ashes_p6_sealed_island_tiles.zip. Use 36 px sprites with light and dark CSS edging on grey and ochre. Keep claimed spaces clear and the phoenix above its current tile. Hashes live in tests/island-art-integrity.json.
