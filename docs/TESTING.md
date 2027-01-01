@@ -11,3 +11,4 @@ If storage is unavailable or corrupt, the candidate prevents automatic overwrite
 - Verify fractional positive foe HP reads <1 rather than 0, victory/rewards trigger once at lethal damage. Check Island and Wild Hunt as well.
 - Verify Story badge and chapter access remain; no chapter card or breakthrough chapter prompt in Cultivate. Bloodline notices still work.
 - Browser CI persistent-profile restart is not a physical Android process-kill test. Report any recovery warning and exact URL without clearing site data.
+- Stats should contain statistics only. Activities > Combat should contain Hunt a beast (turn-based fight) and, from realm index 22, Challenge the Roc. The separate Hunting minigame remains in the Play card with existing chapter/cooldown gating.
